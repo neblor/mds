@@ -49,6 +49,13 @@
 | `W-BUDGET-01`：`AGENTS.md` 超预算 | 转入 M-1（本轮按债务登记，不偿还） |
 | `W-STATE-01`：`.agents/memory/` 尚无被跟踪文件 | 已把 `.agents/memory/` 加入 git 索引（`git add`，`git ls-files` 已能看到四份）；**提交由崔总决定**，Agent 不自行 commit |
 
+### M-4 中文听写（`specs/chinese-dictation.md`）：已实现，待人工验收
+
+- 状态：代码与单测已落地（M1–M4），文档与延期项已写；剩人工验收（中文音色合成质量、IME 选词、混排词表）。
+- 验收项（spec §Verification 手工 1–4）：书写场次中文音色与倒计时；赛博场次标点不参与、错字判错；IME 回车选词不提交；混排词表按词分音色。
+- 合成链路诊断：`env MDS_TTS_VOICE=zh-CN-XiaoxiaoNeural pnpm get:tts 图书馆 提心吊胆 床前明月光`。
+- 收口后：本条删掉，摘要进 `.agents/memory/FINISHED.md`。
+
 ## 待定问题（需要崔总拍板）
 
 - **Q-1 组件库选型与实况不符**：`AGENTS.md` §技术选型 写「DaisyUI + HeadlessUI 快速拼组件」，但 `package.json` 与 `pnpm-lock.yaml` 里两者都不存在（2026-11-15 实测）。二选一：补装，或把这行改成实况（当前组件全靠手写 Tailwind）。

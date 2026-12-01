@@ -1,10 +1,10 @@
 import { For, Show, createMemo } from "solid-js";
 import { Check, LayoutGrid, Sparkles, Star, Volume2, X } from "lucide-solid";
 import {
-	JUDGEMENT_NOTES,
 	correctCount,
 	isAllCorrectRows,
 	highlightWordSegments,
+	judgementNote,
 	rowJudgement,
 	wordSummary,
 	CONTENT_MODE_LABELS,
@@ -12,6 +12,7 @@ import {
 	type ResultFieldKind,
 	type ResultRow,
 } from "~/lib/results";
+import { hasHan } from "~/lib/text-script";
 import type { ContentMode } from "~/lib/state";
 import { isSecondStepOnly } from "~/lib/mixed-mode";
 import { tokensFromString } from "~/lib/phonetic-parse";
@@ -526,6 +527,10 @@ function PhoneticResultRow(props: {
 
 export default function ResultsView(props: Props) {
 	const correct = createMemo(() => correctCount(props.rows));
+	/** 本场是否有汉字内容：判定说明随之切换（spec chinese-dictation D6） */
+	const hasCjkRows = createMemo(() =>
+		props.rows.some((row) => hasHan(row.word)),
+	);
 	/** 词级汇总：同一个词的所有行都对才算这个词对（混合场次两轮全对才算对） */
 	const words = createMemo(() => wordSummary(props.rows));
 	const celebrate = createMemo(
@@ -637,7 +642,7 @@ export default function ResultsView(props: Props) {
 				</Show>
 				<Show when={props.mode === "cyber"}>
 					<p class="text-right text-xs text-ink-faint">
-						{JUDGEMENT_NOTES[props.contentMode]}
+						{judgementNote(props.contentMode, { hasCjk: hasCjkRows() })}
 					</p>
 					<Show when={props.gradeNote}>
 						<p class="text-right text-xs text-ink-faint/80">

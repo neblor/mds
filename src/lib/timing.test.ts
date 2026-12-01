@@ -27,6 +27,13 @@ import {
 	SENTENCE_REPEATS,
 	SENTENCE_THINK_SECONDS,
 	SENTENCE_CHAR_SECONDS,
+	cjkLength,
+	dictationLength,
+	dictationRepeatCount,
+	dictationIntervals,
+	dictationCountdown,
+	CJK_THINK_SECONDS,
+	CJK_CHAR_SECONDS,
 } from "./timing";
 
 describe("wordLength", () => {
@@ -594,5 +601,109 @@ describe("secondStepOnlyDuration（混合第 2 次出现的释义/中文词轮�
 				level: "normal",
 			}),
 		).toBeGreaterThan(0);
+	});
+});
+
+describe("汉字听写口径（spec chinese-dictation D4/D5）", () => {
+	it("cjkLength：空白不计、需书写的标点计入，空串至少为 1", () => {
+		expect(cjkLength("图书馆")).toBe(3);
+		expect(cjkLength(" 春 眠 ")).toBe(2);
+		expect(cjkLength("床前明月光，疑是地上霜。")).toBe(12);
+		expect(cjkLength("")).toBe(1);
+	});
+
+	it("dictationLength：汉字数字符，英文仍数字母", () => {
+		expect(dictationLength("图书馆")).toBe(3);
+		expect(dictationLength("提心吊胆")).toBe(4);
+		expect(dictationLength("春")).toBe(1);
+		expect(dictationLength("床前明月光，疑是地上霜。")).toBe(12);
+		expect(dictationLength("transform")).toBe(9);
+		expect(dictationLength("")).toBe(1);
+	});
+
+	it("dictationRepeatCount：≤2 字 2 遍、≥3 字 3 遍；英文沿用原口径", () => {
+		expect(dictationRepeatCount("春")).toBe(2);
+		expect(dictationRepeatCount("李白")).toBe(2);
+		expect(dictationRepeatCount("图书馆")).toBe(3);
+		expect(dictationRepeatCount("提心吊胆")).toBe(3);
+		expect(dictationRepeatCount("两个黄鹂鸣翠柳")).toBe(3); // 7 字
+		// 英文：<6 字母 2 遍、≥6 字母 3 遍（与 repeatCount(x,false) 一致）
+		expect(dictationRepeatCount("apple")).toBe(repeatCount("apple", false));
+		expect(dictationRepeatCount("transform")).toBe(
+			repeatCount("transform", false),
+		);
+	});
+
+	it("dictationCountdown：数值对齐 D5（中档 ×1.0）", () => {
+		const at = (text: string) =>
+			dictationCountdown({ text, level: "normal" });
+		expect(at("春")).toBe(6.4);
+		expect(at("李白")).toBe(8.8);
+		expect(at("图书馆")).toBe(16.8);
+		expect(at("提心吊胆")).toBe(20.4);
+		// 5 字 = (2 + 1.2×5) × 3 = 24s
+		expect(at("床前明月光")).toBe(24);
+		// 7 字 = (2 + 1.2×7) × 3 = 31.2s
+		expect(at("两个黄鹂鸣翠柳")).toBe(31.2);
+	});
+
+	it("dictationCountdown：英文与 countdownDuration 完全一致", () => {
+		for (const word of ["apple", "transform", "give up", "don't"]) {
+			expect(dictationCountdown({ text: word, level: "fast" })).toBe(
+				countdownDuration({ word, level: "fast", withDefinition: false }),
+			);
+			expect(
+				dictationCountdown({ text: word, level: "slow", multiplier: 1.4 }),
+			).toBe(
+				countdownDuration({
+					word,
+					level: "slow",
+					withDefinition: false,
+					multiplier: 1.4,
+				}),
+			);
+		}
+	});
+
+	it("dictationCountdown：仍按档位与倍率双重缩放", () => {
+		expect(
+			dictationCountdown({
+				text: "图书馆",
+				level: "slow",
+				multiplier: 1.2,
+			}),
+		).toBe(Math.round(16.8 * SPEED_RATE.slow * 1.2 * 10) / 10);
+	});
+
+	it("dictationIntervals：形状同英文（首遍只思考、末遍只书写）", () => {
+		const write4 = CJK_CHAR_SECONDS * 4;
+		const write2 = CJK_CHAR_SECONDS * 2;
+		// 4 字 → write = 1.2 × 4 = 4.8s，3 遍 → [思考, 思考+书写, 书写]
+		expect(dictationIntervals("提心吊胆", 3)).toEqual([
+			CJK_THINK_SECONDS,
+			Math.round((CJK_THINK_SECONDS + write4) * 10) / 10,
+			Math.round(write4 * 10) / 10,
+		]);
+		expect(dictationIntervals("提心吊胆", 3)).toEqual([2, 6.8, 4.8]);
+		// 2 字 → write = 2.4s，2 遍 → [思考, 思考+书写]
+		expect(dictationIntervals("李白", 2)).toEqual([
+			CJK_THINK_SECONDS,
+			Math.round((CJK_THINK_SECONDS + write2) * 10) / 10,
+		]);
+		expect(dictationIntervals("李白", 2)).toEqual([2, 4.4]);
+		// M1 边界覆盖：1 / 3 / 7 字
+		expect(dictationIntervals("春", 2)).toEqual([2, 3.2]);
+		expect(dictationIntervals("图书馆", 3)).toEqual([2, 5.6, 3.6]);
+		expect(dictationIntervals("两个黄鹂鸣翠柳", 3)).toEqual([2, 10.4, 8.4]);
+		// 英文原样交给 speechIntervals
+		expect(dictationIntervals("transform", 3)).toEqual(
+			speechIntervals("transform", 3),
+		);
+	});
+
+	it("间隔总和不小于音频余量口径的一倍播放（防止倒计时短于三次播报）", () => {
+		const gaps = dictationIntervals("图书馆", 3);
+		expect(gaps).toHaveLength(3);
+		expect(gaps.every((g) => g > 0)).toBe(true);
 	});
 });

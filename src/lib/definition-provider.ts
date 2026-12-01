@@ -10,6 +10,7 @@ import {
 	DEFAULT_CONTENT_LEVEL,
 	type ContentLevel,
 } from "./content-level";
+import { hasHan } from "./text-script";
 
 export type DefinitionProviderErrorCode =
 	| "http"
@@ -132,17 +133,10 @@ export function ownDefinition(
 		: undefined;
 }
 
-function isLikelyEnglish(text: string): boolean {
-	return !/\p{Script=Han}/u.test(text);
-}
-
-/** 中文词必须包含汉字（过滤 AI 误返回英文/拼音/空内容） */
-function isChineseText(text: string): boolean {
-	return /\p{Script=Han}/u.test(text);
-}
-
+/** 中文词必须包含汉字（过滤 AI 误返回英文/拼音/空内容）；判据统一在 text-script */
 function isValidPairValue(kind: AiPairKind, value: string): boolean {
-	return kind === "definition" ? isLikelyEnglish(value) : isChineseText(value);
+	// 释义必须是纯英文（不含汉字），中文词必须含汉字——同一个判据的两个方向
+	return kind === "definition" ? !hasHan(value) : hasHan(value);
 }
 
 /** 从说明文字、思考块或多个代码块中提取全部可解析 JSON。 */

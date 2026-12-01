@@ -104,3 +104,45 @@ describe("tts-filename 边界用例", () => {
 		);
 	});
 });
+
+describe("中文语音缓存名（spec chinese-dictation D9）", () => {
+	const ZH_VOICE = "zh-CN-XiaoxiaoNeural";
+
+	it("纯中文词改用 8 位哈希，避免 24 bit 撞车", () => {
+		const name = cacheFileName("图书馆", ZH_VOICE);
+		expect(name).toMatch(/^word_zh-cn-xiaoxiaoneural_[0-9a-f]{8}\.mp3$/);
+		// 服务端只接受 [a-z0-9_-]{1,80}.mp3，8 位哈希不越界
+		expect(name).toMatch(/^[a-z0-9_-]+\.mp3$/);
+	});
+
+	it("不同中文词的文件名不同（同一音色下）", () => {
+		const words = ["图书馆", "提心吊胆", "春", "床前明月光，疑是地上霜。"];
+		const names = words.map((word) => cacheFileName(word, ZH_VOICE));
+		expect(new Set(names).size).toBe(words.length);
+	});
+
+	it("英文既有缓存名一位都不变（含同名英文词 word、符号词、超长词）", () => {
+		// 与改造前的规则逐字对齐：转义名_音色_6 位哈希.mp3
+		expect(cacheFileName("apple", "en-US-AvaNeural")).toBe(
+			`apple_en-us-avaneural_${shortHash("apple")}.mp3`,
+		);
+		expect(cacheFileName("word", "en-US-AvaNeural")).toBe(
+			`word_en-us-avaneural_${shortHash("word")}.mp3`,
+		);
+		expect(cacheFileName("!!!", "en-US-AvaNeural")).toBe(
+			`word_en-us-avaneural_${shortHash("!!!")}.mp3`,
+		);
+		expect(cacheFileName("ice cream", "en-US-AvaNeural")).toBe(
+			`ice_cream_en-us-avaneural_${shortHash("ice cream")}.mp3`,
+		);
+		expect(cacheFileName("a".repeat(100), "en-US-AvaNeural")).toMatch(
+			/^a{40}_en-us-avaneural_[0-9a-f]{6}\.mp3$/,
+		);
+	});
+
+	it("中英混排词（有可读前缀）仍用 6 位哈希", () => {
+		expect(cacheFileName("苹果apple", "zh-CN-XiaoxiaoNeural")).toBe(
+			`apple_zh-cn-xiaoxiaoneural_${shortHash("苹果apple")}.mp3`,
+		);
+	});
+});

@@ -11,6 +11,12 @@ import {
 	clampMultiplier,
 	isAiConfigured,
 	DEFAULT_SETTINGS,
+	VOICES,
+	CHINESE_DEFAULT_VOICE,
+	chineseVoice,
+	dictationVoice,
+	groupWordsByVoice,
+	isChineseVoice,
 	type AppSettings,
 } from "./settings";
 
@@ -196,5 +202,80 @@ describe("phoneticVoice", () => {
 		expect(phoneticVoice("en-GB-RyanNeural")).toBe("en-GB-RyanNeural");
 		expect(phoneticVoice("en-US-AvaNeural")).toBe(PHONETIC_DEFAULT_VOICE);
 		expect(phoneticVoice("")).toBe(PHONETIC_DEFAULT_VOICE);
+	});
+});
+
+describe("中文听写音色（spec chinese-dictation D3）", () => {
+	it("VOICES 含三个 zh-CN 选项，且默认中文音色在列表内", () => {
+		const zh = VOICES.filter((v) => v.id.startsWith("zh-CN-")).map((v) => v.id);
+		expect(zh).toEqual([
+			"zh-CN-XiaoxiaoNeural",
+			"zh-CN-YunxiNeural",
+			"zh-CN-YunjianNeural",
+		]);
+		expect(zh).toContain(CHINESE_DEFAULT_VOICE);
+	});
+
+	it("isChineseVoice 认 zh-CN / zh-TW / zh-HK，不认 en-*", () => {
+		expect(isChineseVoice("zh-CN-XiaoxiaoNeural")).toBe(true);
+		expect(isChineseVoice("zh-TW-HsiaoChenNeural")).toBe(true);
+		expect(isChineseVoice("en-US-AvaNeural")).toBe(false);
+		expect(isChineseVoice("en-GB-SoniaNeural")).toBe(false);
+	});
+
+	it("chineseVoice：已选中文音色就尊重，否则回落中文默认", () => {
+		expect(chineseVoice("zh-CN-YunxiNeural")).toBe("zh-CN-YunxiNeural");
+		expect(chineseVoice("en-US-AvaNeural")).toBe(CHINESE_DEFAULT_VOICE);
+		expect(chineseVoice("en-GB-SoniaNeural")).toBe(CHINESE_DEFAULT_VOICE);
+	});
+
+	it("dictationVoice：只看这个词是不是汉字内容", () => {
+		expect(dictationVoice("en-US-AvaNeural", "图书馆")).toBe(
+			CHINESE_DEFAULT_VOICE,
+		);
+		expect(dictationVoice("en-US-AvaNeural", "apple")).toBe("en-US-AvaNeural");
+		expect(dictationVoice("zh-CN-YunxiNeural", "apple")).toBe(
+			"zh-CN-YunxiNeural",
+		);
+	});
+
+	it("groupWordsByVoice：按解析后的音色分组，顺序稳定；同组保持原顺序", () => {
+		expect(
+			groupWordsByVoice(["apple", "图书馆", "happy", "提心吊胆"], "en-US-AvaNeural"),
+		).toEqual([
+			{ voice: "en-US-AvaNeural", words: ["apple", "happy"] },
+			{ voice: CHINESE_DEFAULT_VOICE, words: ["图书馆", "提心吊胆"] },
+		]);
+		// 纯英文/纯中文都只有一组（请求数与以前一致）
+		expect(groupWordsByVoice(["apple", "banana"], "en-US-AvaNeural")).toEqual([
+			{ voice: "en-US-AvaNeural", words: ["apple", "banana"] },
+		]);
+		expect(groupWordsByVoice(["图书馆"], "en-US-AvaNeural")).toEqual([
+			{ voice: CHINESE_DEFAULT_VOICE, words: ["图书馆"] },
+		]);
+		expect(groupWordsByVoice([], "en-US-AvaNeural")).toEqual([]);
+	});
+
+	it("存下的 zh 音色能被 loadSettings 认回（白名单包含中文音色）", () => {
+		const { setItem } = mockStorage();
+		loadSettings();
+		const stored: AppSettings = {
+			...DEFAULT_SETTINGS,
+			voice: "zh-CN-YunjianNeural",
+		};
+		setItem.mockClear();
+		saveSettings(stored);
+		expect(loadSettings().voice).toBe("zh-CN-YunjianNeural");
+	});
+
+	it("白名单之外的中文变体（未加进 VOICES）仍回落默认音色", () => {
+		mockStorage();
+		vi.stubGlobal("localStorage", {
+			getItem: () => JSON.stringify({ voice: "zh-CN-liaoning-XiaobeiNeural" }),
+			setItem: () => {},
+			removeItem: () => {},
+			clear: () => {},
+		});
+		expect(loadSettings().voice).toBe(DEFAULT_SETTINGS.voice);
 	});
 });

@@ -14,6 +14,7 @@ import { useWordBanks } from "~/lib/use-wordbanks";
 import { planRetry } from "~/lib/history-screen";
 import { roundAskOf, type RoundAsk } from "~/lib/mixed-mode";
 import { CONTENT_MODE_LABELS } from "~/lib/results";
+import { answerScriptOf } from "~/lib/text-script";
 import type { ContentMode } from "~/lib/state";
 
 export default function Home() {
@@ -88,6 +89,16 @@ export default function Home() {
 	const roundAsk = (): RoundAsk => {
 		const round = d.currentRound();
 		return round?.kind === "word" ? roundAskOf(round, d.contentMode()) : "word";
+	};
+	/**
+	 * 本轮要写的语言（只传语言，不传答案）：汉字听写时输入框文案要换成「汉字」。
+	 * 单词模式按内容语言自动识别（spec chinese-dictation D2），其它模式全按拉丁。
+	 */
+	const answerScript = (): "latin" | "cjk" => {
+		if (d.contentMode() !== "word") return "latin";
+		const round = wordRound();
+		if (!round) return "latin";
+		return answerScriptOf(round.word);
 	};
 	/** 混合场次的本轮徽标：模式 + 第几次出现 */
 	const roundBadge = (): string | null => {
@@ -232,6 +243,7 @@ export default function Home() {
 										mode={d.mode()}
 										contentMode={displayContentMode()}
 										ask={roundAsk()}
+										answerScript={answerScript()}
 										roundBadge={roundBadge()}
 										submittedWord={wordRound()?.answer}
 										submittedDef={wordRound()?.answerDef}

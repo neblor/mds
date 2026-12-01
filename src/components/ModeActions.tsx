@@ -6,7 +6,7 @@
  * 以后哪个模式要加操作，就在这里加分支，不要再往控制条上堆按钮。
  */
 import { Show, createEffect, createSignal } from "solid-js";
-import { LayoutGrid, Loader2, RefreshCw } from "lucide-solid";
+import { LayoutGrid, Loader2, Languages, RefreshCw } from "lucide-solid";
 import { refreshSentences } from "~/lib/api";
 import { sentenceRefreshMessage } from "~/lib/mode-actions";
 import type { ContentMode } from "~/lib/state";
@@ -17,6 +17,11 @@ interface Props {
 	queueWords: string[];
 	/** 音标模式：打开全屏音标表 */
 	onOpenChart?: () => void;
+	/**
+	 * 中文词表提示（由 WordBank 判定，这里只负责显示）：
+	 * 单词模式说明「按汉字听写」，其它模式提示改用单词模式（spec D2）。
+	 */
+	cjkHint?: string | null;
 }
 
 export default function ModeActions(props: Props) {
@@ -58,8 +63,23 @@ export default function ModeActions(props: Props) {
 
 	return (
 		<>
+			{/* 中文词表提示：给非零 flex 基准，空间不足时换行而不是被压没 */}
+			<Show when={props.cjkHint}>
+				{(text) => (
+					<span
+						class="flex min-w-0 flex-1 basis-60 items-center gap-1.5 truncate text-[12px] text-ink-faint"
+						title={text()}
+					>
+						<Languages class="h-3.5 w-3.5 shrink-0" />
+						{text()}
+					</span>
+				)}
+			</Show>
 			<Show when={props.contentMode === "phonetic"}>
-				<div class="flex min-w-0 flex-1 items-center gap-2">
+				<div
+					class="flex min-w-0 flex-1 items-center gap-2"
+					classList={{ "basis-32": Boolean(props.cjkHint) }}
+				>
 					<button
 						type="button"
 						class="flex shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-soft bg-surface px-3 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition hover:border-brand/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -75,7 +95,10 @@ export default function ModeActions(props: Props) {
 				</div>
 			</Show>
 			<Show when={props.contentMode === "sentence" || props.contentMode === "mixed"}>
-				<div class="flex min-w-0 flex-1 items-center gap-3">
+				<div
+					class="flex min-w-0 flex-1 items-center gap-3"
+					classList={{ "basis-28": Boolean(props.cjkHint) }}
+				>
 				<button
 					type="button"
 					class="flex shrink-0 items-center gap-1.5 rounded-xl border-[1.5px] border-soft bg-surface px-3 py-2 text-[13px] font-semibold text-ink-soft shadow-sm transition hover:border-brand/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45"

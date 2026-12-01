@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
 	PREVIEW_IDLE_HINT,
 	PREVIEW_SENTENCES,
+	PREVIEW_SENTENCES_ZH,
 	pickPreviewSentence,
+	previewSentencesFor,
 	previewButtonLabel,
 	previewHintText,
 } from "~/lib/voice-preview";
@@ -81,5 +83,47 @@ describe("试听按钮与提示行文案", () => {
 			"试听失败：语音服务暂时不可用",
 		);
 		expect(previewHintText("error", null, "")).toBe("试听失败，请再试一次");
+	});
+});
+
+describe("试听台词按音色语言取（spec chinese-dictation D10）", () => {
+	it("中文音色用中文台词组，英/美/英式音色仍用英文台词组", () => {
+		expect(previewSentencesFor("zh-CN-XiaoxiaoNeural")).toBe(
+			PREVIEW_SENTENCES_ZH,
+		);
+		expect(previewSentencesFor("zh-TW-HsiaoChenNeural")).toBe(
+			PREVIEW_SENTENCES_ZH,
+		);
+		expect(previewSentencesFor("en-US-AvaNeural")).toBe(PREVIEW_SENTENCES);
+		expect(previewSentencesFor("en-GB-SoniaNeural")).toBe(PREVIEW_SENTENCES);
+	});
+
+	it("两组台词都有 5 句且无一重复", () => {
+		expect(PREVIEW_SENTENCES_ZH).toHaveLength(5);
+		expect(new Set(PREVIEW_SENTENCES_ZH).size).toBe(5);
+		expect(new Set(PREVIEW_SENTENCES).size).toBe(5);
+	});
+
+	it("中文诗句逐字正确（避免试听时把错字念成正常内容）", () => {
+		expect([...PREVIEW_SENTENCES_ZH]).toEqual([
+			"床前明月光，疑是地上霜。",
+			"海上生明月，天涯共此时。",
+			"两个黄鹂鸣翠柳，一行白鹭上青天。",
+			"人生如逆旅，我亦是行人。",
+			"长风破浪会有时，直挂云帆济沧海。",
+		]);
+	});
+
+	it("指定中文台词池时只在中文里选，且不与上一句重复", () => {
+		const previous = PREVIEW_SENTENCES_ZH[0];
+		for (const r of [0, 0.3, 0.99, 1, -2]) {
+			const picked = pickPreviewSentence(previous, () => r, PREVIEW_SENTENCES_ZH);
+			expect(PREVIEW_SENTENCES_ZH).toContain(picked);
+			expect(picked).not.toBe(previous);
+		}
+	});
+
+	it("不传台词池时保持旧行为（英文组）", () => {
+		expect(PREVIEW_SENTENCES).toContain(pickPreviewSentence(null));
 	});
 });

@@ -8,6 +8,7 @@ import {
 	parseContentLevel,
 	type ContentLevel,
 } from "./content-level";
+import { hasHan } from "./text-script";
 
 export interface AppSettings {
 	aiBaseUrl: string;
@@ -40,10 +41,17 @@ export const VOICES: { id: string; label: string }[] = [
 	{ id: "en-GB-SoniaNeural", label: "Sonia（女声，英式）" },
 	{ id: "en-GB-RyanNeural", label: "Ryan（男声，英式）" },
 	{ id: "en-GB-LibbyNeural", label: "Libby（女声，英式）" },
+	// 汉字听写：单词模式里含汉字的词自动用这些中文音色（见 chineseVoice）
+	{ id: "zh-CN-XiaoxiaoNeural", label: "晓晓（女声，中文·清晰）" },
+	{ id: "zh-CN-YunxiNeural", label: "云希（男声，中文·年轻）" },
+	{ id: "zh-CN-YunjianNeural", label: "云健（男声，中文·浑厚）" },
 ];
 
 /** 音标轮的默认英式音色；音标数据是 RP，用美式音色会与答案不一致 */
 export const PHONETIC_DEFAULT_VOICE = "en-GB-SoniaNeural";
+
+/** 汉字听写的默认中文音色（用户已选 zh-* 就不覆盖） */
+export const CHINESE_DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural";
 
 /**
  * 音标模式选音色：用户当前本来就是 en-GB 就尊重；否则固定用英式默认。
@@ -51,6 +59,45 @@ export const PHONETIC_DEFAULT_VOICE = "en-GB-SoniaNeural";
  */
 export function phoneticVoice(voice: string): string {
 	return voice.startsWith("en-GB-") ? voice : PHONETIC_DEFAULT_VOICE;
+}
+
+/** 是否中文音色（zh-*；含 zh-CN / zh-TW / zh-HK） */
+export function isChineseVoice(voice: string): boolean {
+	return voice.startsWith("zh-");
+}
+
+/**
+ * 汉字听写选音色：用户当前本来就是中文音色就尊重；否则回落到中文默认。
+ * 与 phoneticVoice 同一套写法，区别是它按**词**解析，不按场次。
+ */
+export function chineseVoice(voice: string): string {
+	return isChineseVoice(voice) ? voice : CHINESE_DEFAULT_VOICE;
+}
+
+/** 单个听写内容的音色：含汉字用中文音色，其余保持用户选择（spec D3） */
+export function dictationVoice(voice: string, word: string): string {
+	return hasHan(word) ? chineseVoice(voice) : voice;
+}
+
+/**
+ * 按音色把词表分组（顺序稳定：先出现者先成组）。
+ * 单词模式要分组合成：一批里混排中英文时，中文用中文音色、英文用用户音色。
+ */
+export function groupWordsByVoice(
+	words: string[],
+	voice: string,
+): { voice: string; words: string[] }[] {
+	const groups = new Map<string, string[]>();
+	for (const word of words) {
+		const resolved = dictationVoice(voice, word);
+		const bucket = groups.get(resolved);
+		if (bucket) bucket.push(word);
+		else groups.set(resolved, [word]);
+	}
+	return [...groups].map(([groupVoice, groupWords]) => ({
+		voice: groupVoice,
+		words: groupWords,
+	}));
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {

@@ -268,6 +268,7 @@ pnpm web:start -- --host 0.0.0.0 --port 3000 --cache-dir /data/mds/word-cache
   - 短句模式的`更新短句`按**当前这批词**清掉短句缓存（`sentences.json` 对应条目；`model`/`contentLevel` 与其它词保留，大小写不敏感），下次准备重新生句并各自写回缓存
   - 队列为空/录入模式时按钮置灰并给出原因提示；结果提示分「已清掉 N 个」「本来就没缓存」「失败」三态，离开短句模式即清掉旧提示
   - 只清文本缓存，不清理旧句子音频（无引用清理，见 FUTURE.md）
+- **中文内容听写（2026-11-24，`specs/chinese-dictation.md`）**：不另开模式，做在**单词模式**里按内容语言自动识别（`text-script.hasHan`，只对本模式生效）。含汉字的词：自动用中文音色（`settings.chineseVoice`，用户已选 `zh-*` 则尊重；混排词表按词分批合成）、按字计时（`timing.dictationCountdown`：≤2 字 2 遍、≥3 字 3 遍，每遍 `2s + 1.2s×字数`，再乘档位×倍率，与中文词第二步的 1.5s/字 分开）、判定逐字比对且忽略中文标点与空格（`results.matchDictationAnswer`）。书写与赛博都支持；场次仍记 `content_mode = "word"`（学习档案显示「单词」）。释义/中文词/短句/音标/组句/混合模式对中文词表的行为不变，词库页只给一行提示。**输入法合成期间的回车/空格不算提交**（`dictation-input.isComposingEvent`，两个判据：`isComposing` 与 `keyCode 229`）。中文语音缓存名退化成 `word_<voice>_<8位哈希>.mp3`（英文名不变）。设置里的音色试听按音色语言取台词（中文音色念中文台词）
 - 注意：释义只能英文释义，不支持中文释义
 - 界面提供设置功能，有以下设置，使用 electron 的 localStorage（持久化到 userData）进行存储：
   - 设置面板不提供确认按钮；文本输入及其他控件每次变化时立即同步界面状态，并通过 `es-toolkit` 在停止变更 1.5 秒后防抖写入 localStorage。关闭面板或页面退出时立即提交尚未写入的设置，不使用失焦保存。点击面板左右的遮罩空白处可关闭，点击面板内部不得误关闭

@@ -765,6 +765,69 @@ describe("useDictation 生产流程编排", () => {
 			}
 		});
 	});
+
+	it("中文词走汉字口径：中文音色、遍数按字数、倒计时按字计时", async () => {
+		const d = await prepare(["图书馆"], "cyber");
+		expect(mocks.requestTtsAll).toHaveBeenCalledTimes(1);
+		// 含汉字的词自动用中文音色（用户当前是英文默认音色）
+		expect(mocks.requestTtsAll.mock.calls[0]?.[1]).toBe("zh-CN-XiaoxiaoNeural");
+		const round = d.rounds()[0];
+		expect(round.kind).toBe("word");
+		if (round.kind !== "word") return;
+		// 3 字 → 3 遍；(2 + 1.2×3) × 3 = 16.8s
+		expect(round.repeatCount).toBe(3);
+		expect(round.countdownSec).toBe(16.8);
+		// 3 字 → 书写 1.2×3 = 3.6s；间隔形状 [思考, 思考+书写, 书写]
+		expect(round.gapSec).toEqual([2, 5.6, 3.6]);
+	});
+
+	it("中英混排按音色分组合成，英文沿用设置音色与英文字长口径", async () => {
+		const d = await prepare(["apple", "图书馆", "happy", "提心吊胆"], "cyber");
+		expect(mocks.requestTtsAll).toHaveBeenCalledTimes(2);
+		const calls = mocks.requestTtsAll.mock.calls.map((call) => ({
+			words: call[0] as string[],
+			voice: call[1] as string,
+		}));
+		expect(calls).toContainEqual({
+			words: ["apple", "happy"],
+			voice: "en-US-AvaNeural",
+		});
+		expect(calls).toContainEqual({
+			words: ["图书馆", "提心吊胆"],
+			voice: "zh-CN-XiaoxiaoNeural",
+		});
+		const byWord = new Map(
+			d.rounds().map((r) => [r.kind === "word" ? r.word : "", r]),
+		);
+		// 中文 4 字：(2 + 1.2×4) × 3 = 20.4s；apple：5 字母 2 遍 → (2 + 0.3×5) × 2 = 7s
+		expect(byWord.get("提心吊胆")?.countdownSec).toBe(20.4);
+		expect(byWord.get("apple")?.countdownSec).toBe(7);
+		expect(d.phase()).toBe("dictating");
+	});
+
+	it("输入法合成中的空格不触发全局键流（中文选词不跳轮）", async () => {
+		const d = await prepare(["apple", "banana"], "writing");
+		const composingPrevent = vi.fn();
+		d.onRootKeyDown({
+			key: " ",
+			code: "Space",
+			isComposing: true,
+			preventDefault: composingPrevent,
+		} as unknown as KeyboardEvent);
+		await flushAsyncWork();
+		// 合成中：不跳轮、也不吞掉按键（候选窗要用）
+		expect(d.currentIndex()).toBe(0);
+		expect(composingPrevent).not.toHaveBeenCalled();
+
+		d.onRootKeyDown({
+			key: " ",
+			code: "Space",
+			isComposing: false,
+			preventDefault: vi.fn(),
+		} as unknown as KeyboardEvent);
+		await flushAsyncWork();
+		expect(d.currentIndex()).toBe(1);
+	});
 });
 
 describe("useDictation 准备任务竞态（token 隔离）", () => {

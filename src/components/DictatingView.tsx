@@ -1,6 +1,8 @@
 import { Show } from "solid-js";
 import { Volume2, Check } from "lucide-solid";
 import type { ContentMode } from "~/lib/state";
+import type { AnswerScript } from "~/lib/text-script";
+import { isComposingEvent } from "~/lib/dictation-input";
 import { secondStepLabel, type RoundAsk } from "~/lib/mixed-mode";
 
 export interface DictatingViewProps {
@@ -23,6 +25,8 @@ export interface DictatingViewProps {
 	contentMode: ContentMode;
 	/** 本轮作答形态（唯一真源，见 mixed-mode.roundAskOf） */
 	ask: RoundAsk;
+	/** 本轮要写的语言：只用于文案（汉字/拉丁），不携带答案内容（spec D2） */
+	answerScript?: AnswerScript;
 	/** 本轮徽标（如「本轮：释义 · 第 1 次」）；单一模式场次为 null */
 	roundBadge?: string | null;
 	submittedWord: string | undefined;
@@ -74,6 +78,11 @@ function step(props: DictatingViewProps): "word" | "def" | "done" | "none" {
 	return "done";
 }
 
+/** 本轮是否在写汉字（只影响文案，不改变提交行为） */
+function writingHan(props: DictatingViewProps): boolean {
+	return props.answerScript === "cjk";
+}
+
 function statusText(props: DictatingViewProps): string {
 	if (props.mode !== "cyber") return "用笔写在纸上吧 ✍️";
 	if (props.ask === "sentence") return "听整句写整句，写完按回车";
@@ -82,12 +91,16 @@ function statusText(props: DictatingViewProps): string {
 		return `直接写${secondLabel(props)}（本轮不写单词），回车提交`;
 	}
 	if (step(props) === "def") return `再写${secondLabel(props)}，写完按回车`;
+	if (writingHan(props)) {
+		return "听语音写汉字，写完按回车（拼音选词的回车不算提交）";
+	}
 	return "听语音写单词，写完按回车";
 }
 
 /** 第 1 格（单词/整句）的占位符 */
 function wordPlaceholder(props: DictatingViewProps): string {
 	if (props.ask === "sentence") return "输入整句…";
+	if (writingHan(props)) return "输入汉字…";
 	return "输入单词…";
 }
 
@@ -126,6 +139,8 @@ function WordRow(props: DictatingViewProps) {
 					value={props.wordInput}
 					onInput={(e) => props.onWordInput(e.currentTarget.value)}
 					onKeyDown={(e) => {
+						// 输入法合成中：回车是在选词，不能当提交（也不得 preventDefault）
+						if (isComposingEvent(e)) return;
 						if (e.key === "Enter") {
 							e.preventDefault();
 							e.stopPropagation();
@@ -170,6 +185,7 @@ function DefRow(props: DictatingViewProps) {
 						value={props.defInput}
 						onInput={(e) => props.onDefInput(e.currentTarget.value)}
 						onKeyDown={(e) => {
+							if (isComposingEvent(e)) return;
 							if (e.key === "Enter") {
 								e.preventDefault();
 								e.stopPropagation();

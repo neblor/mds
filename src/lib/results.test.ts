@@ -8,6 +8,8 @@ import {
 	isAllCorrectRows,
 	JUDGEMENT_NOTES,
 	CONTENT_MODE_LABELS,
+	judgementNote,
+	matchDictationAnswer,
 	wordSummary,
 	type WordRoundLike,
 	type PhoneticRoundLike,
@@ -746,5 +748,96 @@ describe("highlightWordSegments", () => {
 	it("不去误伤子串（pineapple 不是 apple）", () => {
 		const segments = highlightWordSegments("a pineapple", "apple");
 		expect(segments.some((s) => s.hit)).toBe(false);
+	});
+});
+
+describe("汉字听写判定（spec chinese-dictation D6）", () => {
+	it("matchDictationAnswer：汉字逐字比对，中文标点与空格不参与", () => {
+		expect(matchDictationAnswer("图书馆", "图书馆")).toBe(true);
+		expect(matchDictationAnswer(" 图书馆 ", "图书馆")).toBe(true);
+		// 标点不参与：用户不用敲逗号/句号
+		expect(matchDictationAnswer("床前明月光疑是地上霜", "床前明月光，疑是地上霜。")).toBe(
+			true,
+		);
+		expect(matchDictationAnswer("床前明月光 疑是地上霜", "床前明月光，疑是地上霜。")).toBe(
+			true,
+		);
+		// 错字/漏字/多字仍判错
+		expect(matchDictationAnswer("图书官", "图书馆")).toBe(false);
+		expect(matchDictationAnswer("图书", "图书馆")).toBe(false);
+		expect(matchDictationAnswer("图书馆馆", "图书馆")).toBe(false);
+	});
+
+	it("matchDictationAnswer：英文仍是严格匹配（大小写与标点都算）", () => {
+		expect(matchDictationAnswer("apple", "apple")).toBe(true);
+		expect(matchDictationAnswer("  apple  ", "apple")).toBe(true);
+		expect(matchDictationAnswer("Apple", "apple")).toBe(false);
+		expect(matchDictationAnswer("apple.", "apple")).toBe(false);
+	});
+
+	it("赛博单词模式里的中文：标点不影响判定，错字判错", () => {
+		const rows = buildResultRows(
+			[
+				round({ word: "图书馆", answer: "图书馆" }),
+				round({ word: "提心吊胆", answer: "提心掉胆" }),
+				round({ word: "春眠不觉晓", answer: "春眠不觉晓。" }),
+			],
+			"cyber",
+			"word",
+		);
+		expect(rows.map((r) => r.fields[0]?.correct)).toEqual([true, false, true]);
+		expect(rows.map((r) => rowJudgement(r))).toEqual([true, false, true]);
+	});
+
+	it("书写模式的中文场次只展示答案，不产生判定字段", () => {
+		const [row] = buildResultRows(
+			[round({ word: "图书馆" })],
+			"writing",
+			"word",
+		);
+		expect(row.fields).toEqual([]);
+		expect(rowJudgement(row)).toBeUndefined();
+	});
+
+	it("D2：释义/中文词/混合场次的单词字段仍严格匹配，不受中文判定影响", () => {
+		const chineseRound = () =>
+			round({
+				word: "图书馆",
+				answer: "图书馆。",
+				definition: "library",
+				chineseWord: "图书馆",
+			});
+		for (const contentMode of ["definition", "chinese"] as const) {
+			const [row] = buildResultRows(
+				[chineseRound()],
+				"cyber",
+				contentMode,
+			);
+			expect(row.fields[0]).toMatchObject({ kind: "word", correct: false });
+		}
+		// 混合场次里降级为 word 的轮次也不能改用汉字口径（该轮 mode=word）
+		const [mixedRow] = buildResultRows(
+			[round({ word: "图书馆", answer: "图书馆。", mode: "word", pass: 1 })],
+			"cyber",
+			"mixed",
+		);
+		expect(mixedRow.fields[0]).toMatchObject({ kind: "word", correct: false });
+	});
+
+	it("judgementNote：汉字场次换成「逐字比对」说明，其它模式保持原文案", () => {
+		expect(judgementNote("word", { hasCjk: true })).toBe(
+			"汉字判定：逐字比对，中文标点与空格不参与判定",
+		);
+		expect(judgementNote("word")).toBe(JUDGEMENT_NOTES.word);
+		expect(judgementNote("word", { hasCjk: false })).toBe(
+			JUDGEMENT_NOTES.word,
+		);
+		// 其它模式不受 hasCjk 影响（语言识别只在单词模式生效，spec D2）
+		expect(judgementNote("sentence", { hasCjk: true })).toBe(
+			JUDGEMENT_NOTES.sentence,
+		);
+		expect(judgementNote("mixed", { hasCjk: true })).toBe(
+			JUDGEMENT_NOTES.mixed,
+		);
 	});
 });

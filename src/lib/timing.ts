@@ -7,6 +7,8 @@
  * 最终所有时间 × 三档速率（快0.85/中1/慢1.3）× 倍率调整，round 至 0.1s
  */
 
+import { hasHan } from "./text-script";
+
 export type SpeedLevel = "fast" | "normal" | "slow";
 
 export const SPEED_RATE: Record<SpeedLevel, number> = {
@@ -26,6 +28,12 @@ export const DEF_LETTER_SECONDS = 0.4;
 /** 中文词每字符书写时间：原字母系数的 5 倍（写汉字比写字母慢得多） */
 export const CHINESE_CHAR_SECONDS = 5 * LETTER_SECONDS;
 
+/** 汉字听写：每遍播报后的思考时间（秒）；与英文同值，便于两种语言用同一套双轨制理解 */
+export const CJK_THINK_SECONDS = 2;
+/** 汉字听写：每个汉字的书写时间（秒）。比 CHINESE_CHAR_SECONDS 快——
+ * 后者还含「想同义词」的时间，不能混用（见 spec D4） */
+export const CJK_CHAR_SECONDS = 1.2;
+
 /** 组句轮：看题基准时间（秒） */
 export const CLOZE_BASE_SECONDS = 3;
 /** 组句轮：每字符阅读时间（秒） */
@@ -44,6 +52,15 @@ export function wordLength(word: string): number {
  * 例："你好" → 2，"图书馆" → 3，"你好！" → 3
  */
 export function chineseLength(text: string): number {
+	const n = [...text.trim()].filter((c) => !/\s/u.test(c)).length;
+	return Math.max(1, n);
+}
+
+/**
+ * 汉字听写的书写长度（至少 1）：与中文词模式的去空白口径相同，但独立实现，
+ * 允许两种业务以后分别调整；当前空白不计，需要书写的标点计入。
+ */
+export function cjkLength(text: string): number {
 	const n = [...text.trim()].filter((c) => !/\s/u.test(c)).length;
 	return Math.max(1, n);
 }
@@ -171,6 +188,75 @@ export function countdownDuration(opts: {
 		total += THINK_SECONDS + CHINESE_CHAR_SECONDS * chineseLength(chineseText);
 	}
 	return scaleTime(total, level, multiplier);
+}
+
+/* ---------- 汉字听写（单词模式内的中文口径） ---------- */
+
+/**
+ * 听写内容是否按汉字口径处理（spec D2/D4）：只影响单词模式，
+ * 判据统一取 text-script.hasHan，避免各处各写一份正则。
+ */
+export function isChineseDictation(text: string): boolean {
+	return hasHan(text);
+}
+
+/** 听写内容的“长度”：汉字内容按 cjkLength，其余仍走 wordLength（字母/数字） */
+export function dictationLength(text: string): number {
+	return isChineseDictation(text) ? cjkLength(text) : wordLength(text);
+}
+
+/**
+ * 听写遍数（中档口径，见 spec D4）：
+ * - 汉字：≤ 2 字 2 遍，≥ 3 字 3 遍（成语/诗句要再听一遍）
+ * - 英文：沿用 repeatCount（<6 字母 2 遍、≥6 字母 3 遍）
+ */
+export function dictationRepeatCount(text: string): number {
+	if (!isChineseDictation(text)) return repeatCount(text, false);
+	return dictationLength(text) <= 2 ? 2 : 3;
+}
+
+/**
+ * 听写每遍后的播报间隔（秒，未乘倍率；调用方照旧用 scaleTime 缩放）。
+ * 形状与 speechIntervals 一致：第一遍后只思考，中间遍思考 + 书写，最后一遍只书写。
+ * 汉字用 CJK_* 单价，英文原样交给 speechIntervals。
+ */
+export function dictationIntervals(text: string, count: number): number[] {
+	if (!isChineseDictation(text)) return speechIntervals(text, count);
+	const write = CJK_CHAR_SECONDS * dictationLength(text);
+	const intervals: number[] = [];
+	for (let i = 0; i < count; i++) {
+		let v: number;
+		if (i === 0) v = CJK_THINK_SECONDS;
+		else if (i === count - 1 && count === 3) v = write;
+		else v = CJK_THINK_SECONDS + write;
+		intervals.push(Math.round(v * 10) / 10);
+	}
+	return intervals;
+}
+
+/**
+ * 听写计数轨时长（秒）：
+ * - 汉字：遍数 ×（思考 2s + 1.2s × 字数），× 三档 × 倍率（spec D4/D5）
+ * - 英文：直接交给 countdownDuration（withDefinition=false），数值与以前完全一致
+ * 例：图书馆（3 字，3 遍，中档 ×1.0）= 16.8s；提心吊胆（4 字）= 20.4s
+ */
+export function dictationCountdown(opts: {
+	text: string;
+	level: SpeedLevel;
+	multiplier?: number;
+}): number {
+	const { text, level, multiplier = 1 } = opts;
+	if (!isChineseDictation(text)) {
+		return countdownDuration({
+			word: text,
+			level,
+			withDefinition: false,
+			multiplier,
+		});
+	}
+	const perRepeat =
+		CJK_THINK_SECONDS + CJK_CHAR_SECONDS * dictationLength(text);
+	return scaleTime(perRepeat * dictationRepeatCount(text), level, multiplier);
 }
 
 /* ---------- 短句模式（sentence） ---------- */

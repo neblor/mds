@@ -20,6 +20,7 @@ import { sentenceOfBlank } from "./cloze-parse";
 import { roundAskOf } from "./mixed-mode";
 import { bestVariantIndex, matchVariant, normalizeForGrading } from "./phonetic-match";
 import { phoneticToString, tokensFromString } from "./phonetic-parse";
+import { hasHan } from "./text-script";
 import type { ContentMode } from "./state";
 
 export type ResultFieldKind =
@@ -131,6 +132,29 @@ export interface GradeOverride {
 }
 
 /**
+ * 单个听写内容的判定（spec chinese-dictation D6）：
+ * - 汉字内容：`isChineseMatch`——逐字比对，中文标点与空格不参与
+ * - 其余：`isStrictMatch`——trim 后大小写/标点/空格完全一致
+ * 只按**标准答案**选口径，不看用户输入，避免打字时多敲一个逗号就换口径。
+ */
+export function matchDictationAnswer(answer: string, expected: string): boolean {
+	return hasHan(expected)
+		? isChineseMatch(answer, expected)
+		: isStrictMatch(answer, expected);
+}
+
+/** 只在单词场次启用汉字判定；其它场次及混合的 word 降级轮维持原严格匹配 */
+function matchWordInSession(
+	answer: string,
+	expected: string,
+	sessionMode: ContentMode,
+): boolean {
+	return sessionMode === "word"
+		? matchDictationAnswer(answer, expected)
+		: isStrictMatch(answer, expected);
+}
+
+/**
  * AI 批改覆盖表的键：`kind:word`。
  *
  * 混合场次里同一个词可能既是释义轮又是中文词轮，若只按 `word` 做键，两次批改会互相覆盖。
@@ -196,7 +220,7 @@ export function buildResultRows(
 				? { note: "本词没有可用音标，按单词默写" }
 				: {}),
 			...(round.note ? { note: round.note } : {}),
-			fields: buildFields(round, mode, roundMode, grades),
+			fields: buildFields(round, mode, roundMode, grades, contentMode),
 		});
 	}
 	return rows;
@@ -273,7 +297,9 @@ function buildFields(
 	r: WordRoundLike,
 	mode: "writing" | "cyber",
 	contentMode: ContentMode,
-	grades?: Record<string, GradeOverride>,
+	grades: Record<string, GradeOverride> | undefined,
+	/** 场次模式：汉字判定只在单词场次启用（spec D2），混合的 word 降级轮不适用 */
+	sessionMode: ContentMode,
 ): ResultField[] {
 	// 短句轮：整句默写（单一模式里没拿到合格短句的降级轮 ask 是 "word"，落到下面的单词分支）
 	const ask = roundAskOf(r, contentMode);
@@ -326,7 +352,7 @@ function buildFields(
 					expected: r.word,
 					userValue: r.answer,
 					graded: true,
-					correct: isStrictMatch(r.answer ?? "", r.word),
+					correct: matchWordInSession(r.answer ?? "", r.word, sessionMode),
 				},
 				secondField,
 			];
@@ -337,7 +363,7 @@ function buildFields(
 				expected: r.word,
 				userValue: r.answer,
 				graded: true,
-				correct: isStrictMatch(r.answer ?? "", r.word),
+				correct: matchWordInSession(r.answer ?? "", r.word, sessionMode),
 			},
 		];
 	}
@@ -413,6 +439,16 @@ export const JUDGEMENT_NOTES: Record<ContentMode, string> = {
 	mixed:
 		"混合判定：单词拼写需完全一致 · 释义/中文词由 AI 批改 · 每词第 2 次出现的释义/中文词只判第二步 · 整句忽略大小写与标点",
 };
+
+export function judgementNote(
+	contentMode: ContentMode,
+	opts?: { hasCjk?: boolean },
+): string {
+	if (contentMode === "word" && opts?.hasCjk) {
+		return "汉字判定：逐字比对，中文标点与空格不参与判定";
+	}
+	return JUDGEMENT_NOTES[contentMode];
+}
 
 /** 内容模式的中文名（供界面标签复用） */
 export const CONTENT_MODE_LABELS: Record<ContentMode, string> = {

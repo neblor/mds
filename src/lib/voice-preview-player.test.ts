@@ -219,8 +219,24 @@ describe("createVoicePreviewPlayer 生产编排", () => {
 		player.stop();
 		await flush();
 		player.toggle();
-		expect(pick).toHaveBeenNthCalledWith(1, null);
-		expect(pick).toHaveBeenNthCalledWith(2, "first");
+		// 第二参是当前音色：台词池按音色语言选（spec D10）
+		expect(pick).toHaveBeenNthCalledWith(1, null, VOICE);
+		expect(pick).toHaveBeenNthCalledWith(2, "first", VOICE);
 		player.stop();
+	});
+
+	it("换到中文音色后，选取时带的是新音色（台词池随之切到中文）", async () => {
+		const pick = vi.fn(() => "床前明月光，疑是地上霜。");
+		const { player, setVoice, driver } = mount({}, pick);
+		setVoice("zh-CN-XiaoxiaoNeural");
+		player.voiceChanged("zh-CN-XiaoxiaoNeural");
+		player.toggle();
+		await flush();
+		expect(pick).toHaveBeenCalledWith(null, "zh-CN-XiaoxiaoNeural");
+		expect(driver.synthesize).toHaveBeenCalledWith(
+			"床前明月光，疑是地上霜。",
+			"zh-CN-XiaoxiaoNeural",
+			expect.any(AbortSignal),
+		);
 	});
 });

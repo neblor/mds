@@ -4,6 +4,7 @@
  * 只做可单测的部分；合成/播放由 SettingsPanel 复用 `/api/tts` +
  * `playWithIntervals`（与结算页试听同一套引擎），这里不碰网络与音频。
  */
+import { isChineseVoice } from "./settings";
 
 /** 试听台词（崔总提供，逐字保留；不要本地化或改写标点） */
 export const PREVIEW_SENTENCES = [
@@ -14,6 +15,23 @@ export const PREVIEW_SENTENCES = [
 	"A woman's heart is a deep ocean of secrets.",
 ] as const;
 
+/**
+ * 中文音色的试听台词（spec D10）：中文音色念英文台词会跑调，
+ * 因此按音色语言各准备一组，两边都是 5 句。
+ */
+export const PREVIEW_SENTENCES_ZH = [
+	"床前明月光，疑是地上霜。",
+	"海上生明月，天涯共此时。",
+	"两个黄鹂鸣翠柳，一行白鹭上青天。",
+	"人生如逆旅，我亦是行人。",
+	"长风破浪会有时，直挂云帆济沧海。",
+] as const;
+
+/** 按音色语言取试听台词池 */
+export function previewSentencesFor(voice: string): readonly string[] {
+	return isChineseVoice(voice) ? PREVIEW_SENTENCES_ZH : PREVIEW_SENTENCES;
+}
+
 /** 试听卡提示行的空闲文案（与实现里的原文案一致） */
 export const PREVIEW_IDLE_HINT = "不同音色缓存互不冲突";
 
@@ -23,22 +41,24 @@ export type PreviewPhase = "idle" | "synthesizing" | "playing" | "error";
  * 随机取一句台词，**不与上一次重复**（用户连点试听要能听出音色差别，
  * 而不是同一句反复念）。
  *
- * `random` 可注入以便单测；返回值越界时回落到边界，不抛错。
+ * `pool` 缺省用英文台词（保持旧调用与旧行为）；`random` 可注入以便单测，
+ * 返回值越界时回落到边界，不抛错。
  */
 export function pickPreviewSentence(
 	previous: string | null,
 	random: () => number = Math.random,
+	pool: readonly string[] = PREVIEW_SENTENCES,
 ): string {
 	const candidates: readonly string[] = previous
-		? PREVIEW_SENTENCES.filter((s) => s !== previous)
-		: PREVIEW_SENTENCES;
+		? pool.filter((s) => s !== previous)
+		: pool;
 	// 只有一句台词时（或过滤器被改坏）直接退化，保证一定有返回值
-	const pool = candidates.length > 0 ? candidates : PREVIEW_SENTENCES;
+	const usable = candidates.length > 0 ? candidates : pool;
 	const raw = random();
 	const normalized = Number.isFinite(raw)
 		? Math.min(0.999999, Math.max(0, raw))
 		: 0;
-	return pool[Math.floor(normalized * pool.length)] ?? PREVIEW_SENTENCES[0];
+	return usable[Math.floor(normalized * usable.length)] ?? usable[0] ?? "";
 }
 
 /** 试听按钮文案（合成中禁用、播放中变停止） */

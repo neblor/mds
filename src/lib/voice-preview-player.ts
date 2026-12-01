@@ -15,6 +15,7 @@ import {
 } from "./api";
 import {
 	pickPreviewSentence,
+	previewSentencesFor,
 	type PreviewPhase,
 } from "./voice-preview";
 
@@ -59,13 +60,26 @@ export interface VoicePreviewPlayer {
 }
 
 /**
+ * 取下一句试听台词：带上当前音色，由实现按音色语言选台词池（spec D10）。
+ * 只有两个参数，注入方仍可只手写 `(previous) => …`（忽略音色）。
+ */
+export type PreviewSentencePicker = (
+	previous: string | null,
+	voice: string,
+) => string;
+
+/** 生产默认：按音色语言取对应的台词池 */
+const defaultPickSentence: PreviewSentencePicker = (previous, voice) =>
+	pickPreviewSentence(previous, Math.random, previewSentencesFor(voice));
+
+/**
  * 创建试听播放器。`voice` 是设置里的当前音色访问器；切换时由调用方显式调用
  * `voiceChanged`，只停止、不自动用新音色开播，避免连续切换时连珠炮。
  */
 export function createVoicePreviewPlayer(
 	voice: () => string,
 	driver: VoicePreviewDriver = productionDriver,
-	pickSentence: (previous: string | null) => string = pickPreviewSentence,
+	pickSentence: PreviewSentencePicker = defaultPickSentence,
 ): VoicePreviewPlayer {
 	const [phase, setPhase] = createSignal<PreviewPhase>("idle");
 	const [sentence, setSentence] = createSignal<string | null>(null);
@@ -131,7 +145,7 @@ export function createVoicePreviewPlayer(
 			return;
 		}
 		if (phase() === "synthesizing") return;
-		const text = pickSentence(lastSentence);
+		const text = pickSentence(lastSentence, voice());
 		lastSentence = text;
 		void run(text, voice());
 	};

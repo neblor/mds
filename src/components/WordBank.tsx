@@ -30,6 +30,7 @@ import SegmentedSlider, {
 	type SliderOption,
 } from "~/components/SegmentedSlider";
 import ModeActions from "~/components/ModeActions";
+import { hasHan } from "~/lib/text-script";
 import type { SpeedLevel } from "~/lib/timing";
 import type { ContentMode } from "~/lib/state";
 import type { WordBanksApi } from "~/lib/use-wordbanks";
@@ -104,6 +105,19 @@ export default function WordBank(props: Props) {
 			: "组句模式请用赛博默写：选词作答需要在屏幕上完成";
 	/** 本次默写要用的词（模式操作区用；录入模式没有队列） */
 	const queueWords = () => props.vocab.queue()?.queue.words ?? [];
+	/** 本批实际要默的词：词表模式取队列，录入模式就是手敲的那张表 */
+	const batchWords = () => (isEntry() ? props.words : queueWords());
+	/**
+	 * 中文词表提示（spec chinese-dictation D2）：
+	 * 单词模式按内容语言自动处理（中文音色 + 按字计时），其它模式仍按英文处理，
+	 * 所以只在这里给一句说明，不拦用户、也不改模式。
+	 */
+	const cjkHint = (): string | null => {
+		if (!batchWords().some((word) => hasHan(word))) return null;
+		return props.contentMode === "word"
+			? "本批含中文：按汉字听写（中文音色 · 按字计时）"
+			: "含中文：请改用「单词」模式";
+	};
 
 	return (
 		<div class="relative flex h-full flex-col gap-5 p-7">
@@ -290,6 +304,7 @@ export default function WordBank(props: Props) {
 				<ModeActions
 					contentMode={props.contentMode}
 					queueWords={queueWords()}
+					cjkHint={cjkHint()}
 					onOpenChart={props.onOpenChart}
 				/>
 			</div>

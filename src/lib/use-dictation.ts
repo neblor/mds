@@ -10,6 +10,7 @@ import {
 	saveSettings,
 	isAiConfigured,
 	phoneticVoice,
+	groupWordsByVoice,
 	type AppSettings,
 } from "./settings";
 import {
@@ -17,6 +18,9 @@ import {
 	clozeDuration,
 	speechIntervals,
 	repeatCount,
+	dictationRepeatCount,
+	dictationIntervals,
+	dictationCountdown,
 	sentenceCountdownDuration,
 	sentenceSpeechIntervals,
 	secondStepOnlyDuration,
@@ -56,7 +60,7 @@ import {
 	type EngineState,
 } from "./dictation-engine";
 import { loadWords, saveWords } from "./word-storage";
-import { timedOutInputPatch } from "./dictation-input";
+import { timedOutInputPatch, isComposingEvent } from "./dictation-input";
 import {
 	buildResultRows,
 	gradeKey,
@@ -225,7 +229,13 @@ function buildRounds(opts: BuildRoundsOptions): WordRound[] {
 		}
 
 		const withDef = contentMode === "definition";
-		const count = repeatCount(w, withDef);
+		// 单词模式按内容语言分派计时与遍数（spec D2/D4）：中文走汉字口径，
+		// 其余模式（释义/中文词）完全不改，仍用原来的英文单词段。
+		const cjkListen = contentMode === "word";
+		const count = cjkListen ? dictationRepeatCount(w) : repeatCount(w, withDef);
+		const rawGaps = cjkListen
+			? dictationIntervals(w, count)
+			: speechIntervals(w, count);
 		return {
 			kind: "word" as const,
 			word: w,
@@ -234,18 +244,18 @@ function buildRounds(opts: BuildRoundsOptions): WordRound[] {
 			definition: def,
 			chineseWord,
 			repeatCount: count,
-			countdownSec: countdownDuration({
-				word: w,
-				level,
-				withDefinition: withDef,
-				definitionText: def,
-				chineseText: contentMode === "chinese" ? chineseWord : undefined,
-				multiplier,
-			}),
+			countdownSec: cjkListen
+				? dictationCountdown({ text: w, level, multiplier })
+				: countdownDuration({
+						word: w,
+						level,
+						withDefinition: withDef,
+						definitionText: def,
+						chineseText: contentMode === "chinese" ? chineseWord : undefined,
+						multiplier,
+					}),
 			// 播音间隔按比例缩放（音频本身不动，只调间隔）
-			gapSec: speechIntervals(w, count).map((g) =>
-				scaleTime(g, level, multiplier),
-			),
+			gapSec: rawGaps.map((g) => scaleTime(g, level, multiplier)),
 		};
 	});
 }
@@ -1329,16 +1339,30 @@ export function useDictation() {
 				return;
 			}
 			const shuffled = shuffle(ws);
-			const ttsPromise = requestTtsAll(
-				shuffled,
-				voice,
-				signal,
-				(done, total) => {
-					if (!alive()) return;
-					setPrepProgress(done / total);
-					setPrepStatus(`正在生成语音 ${done}/${total}${aiStatus}`);
-				},
-			);
+			// 单词模式按内容语言分派音色（spec D3）：含汉字的词用中文音色，
+			// 其余保持用户选择；分组合成后再把 nameMap 与进度合并。
+			// 纯英文/纯中文都只有一组，请求数与以前完全一致。
+			const ttsGroups =
+				content === "word"
+					? groupWordsByVoice(shuffled, settings().voice)
+					: [{ voice, words: shuffled }];
+			const donePerGroup = ttsGroups.map(() => 0);
+			const reportTts = (index: number) => (done: number, total: number) => {
+				if (!alive()) return;
+				const own = ttsGroups[index]?.words.length ?? 0;
+				donePerGroup[index] = total > 0 ? (done / total) * own : own;
+				const sum = donePerGroup.reduce((a, b) => a + b, 0);
+				const shown = Math.min(shuffled.length, Math.round(sum));
+				setPrepProgress(shuffled.length > 0 ? sum / shuffled.length : 1);
+				setPrepStatus(
+					`正在生成语音 ${shown}/${shuffled.length}${aiStatus}`,
+				);
+			};
+			const ttsPromise = Promise.all(
+				ttsGroups.map((group, index) =>
+					requestTtsAll(group.words, group.voice, signal, reportTts(index)),
+				),
+			).then((lists) => lists.flat());
 			const aiPromise =
 				content === "definition"
 					? requestDefinitions(shuffled, settings(), signal)
@@ -1780,6 +1804,8 @@ export function useDictation() {
 	/* ---------- 键盘流 ---------- */
 	/** 键盘流：结果页回车/Escape 关闭；书写模式音频未发声时空格直接跳下一轮 */
 	const onRootKeyDown = (e: KeyboardEvent) => {
+		// 输入法合成中的按键属于候选窗（空格/回车/Escape 都可能被它占用），不能当全局键流
+		if (isComposingEvent(e)) return;
 		if (e.key === "F1" && activeContentMode() === "phonetic") {
 			e.preventDefault();
 			openPhoneticChart();

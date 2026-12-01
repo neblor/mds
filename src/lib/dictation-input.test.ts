@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { timedOutInputPatch } from "./dictation-input";
+import { timedOutInputPatch, isComposingEvent } from "./dictation-input";
 
 describe("cyber dictation timed-out input", () => {
 	it("两段式未操作时同时提交空单词和空释义", () => {
@@ -88,5 +88,20 @@ describe("cyber dictation timed-out input", () => {
 				definitionInput: " 你好 ",
 			}),
 		).toEqual({ answerDef: "你好" });
+	});
+});
+
+describe("isComposingEvent（spec chinese-dictation D8）", () => {
+	it("isComposing 为 true 时算合成中", () => {
+		expect(isComposingEvent({ isComposing: true, keyCode: 13 })).toBe(true);
+	});
+	it("keyCode 229 时算合成中（部分输入法只在 keyCode 上标记）", () => {
+		expect(isComposingEvent({ isComposing: false, keyCode: 229 })).toBe(true);
+		expect(isComposingEvent({ keyCode: 229 })).toBe(true);
+	});
+	it("普通回车/空格/其它键不算合成中", () => {
+		expect(isComposingEvent({ isComposing: false, keyCode: 13 })).toBe(false);
+		expect(isComposingEvent({ isComposing: false, keyCode: 32 })).toBe(false);
+		expect(isComposingEvent({})).toBe(false);
 	});
 });
