@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { indexAtPointer } from "./segmented-slider";
+import { commitIndexAtPointer, indexAtPointer } from "./segmented-slider";
 
 const RECT = { rectLeft: 100, rectWidth: 300, optionCount: 3 };
 
@@ -36,5 +36,35 @@ describe("indexAtPointer", () => {
 		expect(indexAtPointer({ clientX: 110, rectLeft: 100, rectWidth: 200, optionCount: 2 })).toBe(0);
 		expect(indexAtPointer({ clientX: 250, rectLeft: 100, rectWidth: 200, optionCount: 2 })).toBe(1);
 		expect(indexAtPointer({ clientX: 0, rectLeft: 0, rectWidth: 500, optionCount: 1 })).toBe(0);
+	});
+});
+
+describe("commitIndexAtPointer（抬起时提交哪个槽）", () => {
+	const BASE = { rectLeft: 100, rectWidth: 700, optionCount: 7 };
+
+	it("纯点击：用按下位置提交，按下与抬起间的手抖不改到邻居", () => {
+		// 按下在「短句」槽（第 3 槽）靠左边缘，抬起时向右滑了 5px 仍在同一槽
+		expect(
+			commitIndexAtPointer({ ...BASE, dragStarted: false, downX: 305, upX: 310 }),
+		).toBe(2);
+		// 抬起恰好落在下一槽，但没开始拖拽（≤ 阈值）→ 仍按按下位置
+		expect(
+			commitIndexAtPointer({ ...BASE, dragStarted: false, downX: 390, upX: 405 }),
+		).toBe(2);
+	});
+
+	it("拖拽：跟手，用抬起位置", () => {
+		expect(
+			commitIndexAtPointer({ ...BASE, dragStarted: true, downX: 305, upX: 605 }),
+		).toBe(5);
+	});
+
+	it("拖到轨道外仍 clamp 到首尾槽", () => {
+		expect(
+			commitIndexAtPointer({ ...BASE, dragStarted: true, downX: 305, upX: -500 }),
+		).toBe(0);
+		expect(
+			commitIndexAtPointer({ ...BASE, dragStarted: true, downX: 305, upX: 5000 }),
+		).toBe(6);
 	});
 });

@@ -1148,6 +1148,60 @@ describe("useDictation 完整流程衔接（结果页）", () => {
 		await vi.advanceTimersByTimeAsync(10_000);
 		expect(d.phase()).toBe("results");
 	});
+
+	it("「准备完成」按 Esc 回词库：模式不被上一场锁死，改了就生效", async () => {
+		mocks.requestDefinitions.mockResolvedValue({ apple: "A round fruit." });
+		mounted = mountDictation();
+		const d = mounted.dictation;
+		d.addWord("apple");
+		d.startDictation("writing");
+		await flushAsyncWork();
+		expect(d.phase()).toBe("ready");
+
+		// 准备完成页按 Esc 回词库（此处曾直接 setPhase("idle")，把上一场的 runContentMode 留着）
+		d.onRootKeyDown({
+			key: "Escape",
+			code: "Escape",
+			target: { tagName: "DIV", isContentEditable: false },
+			preventDefault: vi.fn(),
+		} as unknown as KeyboardEvent);
+		expect(d.phase()).toBe("idle");
+		expect(d.rounds()).toEqual([]);
+
+		d.changeSettings({
+			...d.settings(),
+			aiBaseUrl: "https://example.test/v1",
+			aiApiKey: "test-key",
+		});
+		d.changeContentMode("definition");
+		// 历史 bug：这里仍是上一场的 "word"（词库页滑块点不动），一开始默写又自己跳过去
+		expect(d.contentMode()).toBe("definition");
+
+		d.startDictation("cyber");
+		await flushAsyncWork();
+		expect(d.contentMode()).toBe("definition");
+		expect(d.phase()).toBe("ready");
+		expect(d.rounds()[0]).toMatchObject({
+			kind: "word",
+			word: "apple",
+			definition: "A round fruit.",
+		});
+	});
+
+	it("清空词表回词库走同一出口：同样不会把模式锁在上一场", async () => {
+		mounted = mountDictation();
+		const d = mounted.dictation;
+		d.addWord("apple");
+		d.startDictation("writing");
+		await flushAsyncWork();
+		expect(d.phase()).toBe("ready");
+
+		// 回词库的所有入口（中止准备 / 关闭结果 / ready 按 Esc / 清空词表）必须清 runContentMode
+		d.clearWords();
+		expect(d.phase()).toBe("idle");
+		d.changeContentMode("phonetic");
+		expect(d.contentMode()).toBe("phonetic");
+	});
 });
 
 describe("useDictation 中文词模式", () => {

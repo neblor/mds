@@ -32,6 +32,10 @@ export default function SourceModeSwitch(props: Props) {
 			aria-label="词源模式"
 			class="flex w-fit items-center gap-1 rounded-full bg-soft p-1"
 			onKeyDown={(event) => {
+				// 长按方向键的连发不连续切换录入/词表；只接受标签按钮自己发的事件
+				if (event.repeat) return;
+				const target = event.target as HTMLElement | null;
+				if (target?.getAttribute("role") !== "tab") return;
 				if (event.key === "ArrowRight") {
 					event.preventDefault();
 					move(1);

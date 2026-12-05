@@ -6,7 +6,7 @@
  * 以后哪个模式要加操作，就在这里加分支，不要再往控制条上堆按钮。
  */
 import { Show, createEffect, createSignal } from "solid-js";
-import { LayoutGrid, Loader2, Languages, RefreshCw } from "lucide-solid";
+import { LayoutGrid, Loader2, Languages, RefreshCw, TextCursorInput } from "lucide-solid";
 import { refreshSentences } from "~/lib/api";
 import { sentenceRefreshMessage } from "~/lib/mode-actions";
 import type { ContentMode } from "~/lib/state";
@@ -22,6 +22,8 @@ interface Props {
 	 * 单词模式说明「按汉字听写」，其它模式提示改用单词模式（spec D2）。
 	 */
 	cjkHint?: string | null;
+	/** 组句候选池上限提示（本批词数超过上限时由 WordBank 传入，不静默丢词） */
+	clozeHint?: string | null;
 }
 
 export default function ModeActions(props: Props) {
@@ -71,6 +73,17 @@ export default function ModeActions(props: Props) {
 						title={text()}
 					>
 						<Languages class="h-3.5 w-3.5 shrink-0" />
+						{text()}
+					</span>
+				)}
+			</Show>
+			<Show when={props.clozeHint}>
+				{(text) => (
+					<span
+						class="flex min-w-0 flex-1 basis-60 items-center gap-1.5 truncate text-[12px] text-ink-faint"
+						title={text()}
+					>
+						<TextCursorInput class="h-3.5 w-3.5 shrink-0" />
 						{text()}
 					</span>
 				)}

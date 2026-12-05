@@ -30,6 +30,8 @@ import SegmentedSlider, {
 	type SliderOption,
 } from "~/components/SegmentedSlider";
 import ModeActions from "~/components/ModeActions";
+import { clozeLimitHint } from "~/lib/mode-actions";
+import { CLOZE_MAX_CANDIDATES } from "~/lib/cloze-parse";
 import { hasHan } from "~/lib/text-script";
 import type { SpeedLevel } from "~/lib/timing";
 import type { ContentMode } from "~/lib/state";
@@ -118,6 +120,11 @@ export default function WordBank(props: Props) {
 			? "本批含中文：按汉字听写（中文音色 · 按字计时）"
 			: "含中文：请改用「单词」模式";
 	};
+	/** 组句候选池上限：词多时明说会截到前 24 个，不静默丢词 */
+	const clozeHint = (): string | null =>
+		props.contentMode === "cloze"
+			? clozeLimitHint(batchWords(), CLOZE_MAX_CANDIDATES)
+			: null;
 
 	return (
 		<div class="relative flex h-full flex-col gap-5 p-7">
@@ -305,6 +312,7 @@ export default function WordBank(props: Props) {
 					contentMode={props.contentMode}
 					queueWords={queueWords()}
 					cjkHint={cjkHint()}
+					clozeHint={clozeHint()}
 					onOpenChart={props.onOpenChart}
 				/>
 			</div>

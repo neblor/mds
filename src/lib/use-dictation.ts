@@ -806,7 +806,8 @@ export function useDictation() {
 		updateWords((prev) => prev.filter((x) => x !== w));
 	const clearWords = () => {
 		updateWords(() => []);
-		setPhase("idle");
+		// 回词库一律走同一出口：不能只 setPhase("idle") 把本场模式留在 runContentMode 里
+		exitToIdle();
 	};
 
 	/* ---------- 准备 ---------- */
@@ -1418,15 +1419,28 @@ export function useDictation() {
 		}
 	};
 
+	/**
+	 * 回词库的唯一出口：清掉本场运行态与预生成残留。
+	 *
+	 * 三个入口共用：中止准备 / 关闭结果页 / 「准备完成」按 Esc。
+	 * 漏掉 `setRunContentMode(null)` 会让 `activeContentMode()` 继续返回上一场的模式：
+	 * 词库页滑块读到旧值 → 点其它模式毫无反应（切不过去），
+	 * 一直点了几个之后一开默写，用的却是隐藏的 `contentMode` → 滑块自己跳过去。
+	 */
+	const exitToIdle = () => {
+		setRunContentMode(null);
+		setRounds([]);
+		setCurrentIndex(0);
+		setPhase("idle");
+	};
+
 	const abortPreparation = () => {
 		// 先递增 token 再中止：旧任务的任何异步回调都立即失效
 		prepSeq++;
 		setPrepIndeterminate(false);
 		prepAbort?.abort();
 		prepAbort = null;
-		setRounds([]);
-		setRunContentMode(null);
-		setPhase("idle");
+		exitToIdle();
 	};
 
 	/* ---------- 逐轮（双轨制，状态机驱动） ---------- */
@@ -1759,8 +1773,7 @@ export function useDictation() {
 	const closeResults = () => {
 		resultAudio.stop();
 		phonemeAudio.stop();
-		setRunContentMode(null);
-		setPhase("idle");
+		exitToIdle();
 	};
 
 	/** 结果页单词发音：先停掉音素试听，保证同一时间只有一条声音 */
@@ -1849,7 +1862,7 @@ export function useDictation() {
 				e.preventDefault();
 				abortGrading();
 			}
-			else if (phase() === "ready") setPhase("idle");
+			else if (phase() === "ready") exitToIdle();
 			else if (phase() === "preparing") abortPreparation();
 		}
 	};
