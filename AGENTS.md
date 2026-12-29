@@ -270,12 +270,12 @@ pnpm web:start -- --host 0.0.0.0 --port 3000 --cache-dir /data/mds/word-cache
   - 短句模式的`更新短句`按**当前这批词**清掉短句缓存（`sentences.json` 对应条目；`model`/`contentLevel` 与其它词保留，大小写不敏感），下次准备重新生句并各自写回缓存
   - 队列为空/录入模式时按钮置灰并给出原因提示；结果提示分「已清掉 N 个」「本来就没缓存」「失败」三态，离开短句模式即清掉旧提示
   - 只清文本缓存，不清理旧句子音频（无引用清理，见 FUTURE.md）
-- **中文内容听写（2026-11-24，`specs/chinese-dictation.md`）**：不另开模式，做在**单词模式**里按内容语言自动识别（`text-script.hasHan`，只对本模式生效）。含汉字的词：自动用中文音色（`settings.chineseVoice`，用户已选 `zh-*` 则尊重；混排词表按词分批合成）、按字计时（`timing.dictationCountdown`：≤2 字 2 遍、≥3 字 3 遍，每遍 `2s + 1.2s×字数`，再乘档位×倍率，与中文词第二步的 1.5s/字 分开）、判定逐字比对且忽略中文标点与空格（`results.matchDictationAnswer`）。书写与赛博都支持；场次仍记 `content_mode = "word"`（学习档案显示「单词」）。释义/中文词/短句/音标/组句/混合模式对中文词表的行为不变，词库页只给一行提示。**输入法合成期间的回车/空格不算提交**（`dictation-input.isComposingEvent`，两个判据：`isComposing` 与 `keyCode 229`）。中文语音缓存名退化成 `word_<voice>_<8位哈希>.mp3`（英文名不变）。设置里的音色试听按音色语言取台词（中文音色念中文台词）
+- **中文内容听写（2026-11-24，`specs/chinese-dictation.md`）**：不另开模式，做在**单词模式**里按内容语言自动识别（`text-script.hasHan`，只对本模式生效）。含汉字的词：自动用设置里的中文音色（`settings.chineseVoice`，与英文音色 `settings.voice` 独立、各在设置里单独选择；混排词表按词分批合成）、按字计时（`timing.dictationCountdown`：≤2 字 2 遍、≥3 字 3 遍，每遍 `2s + 1.2s×字数`，再乘档位×倍率，与中文词第二步的 1.5s/字 分开）、判定逐字比对且忽略中文标点与空格（`results.matchDictationAnswer`）。书写与赛博都支持；场次仍记 `content_mode = "word"`（学习档案显示「单词」）。释义/中文词/短句/音标/组句/混合模式对中文词表的行为不变，词库页只给一行提示。**输入法合成期间的回车/空格不算提交**（`dictation-input.isComposingEvent`，两个判据：`isComposing` 与 `keyCode 229`）。中文语音缓存名退化成 `word_<voice>_<8位哈希>.mp3`（英文名不变）。设置里英文/中文音色各自试听（中文音色念中文 6 句、英文音色念英文 5 句，同一时间只播一个）
 - 注意：释义只能英文释义，不支持中文释义
 - 界面提供设置功能，有以下设置，使用 electron 的 localStorage（持久化到 userData）进行存储：
   - 设置面板不提供确认按钮；文本输入及其他控件每次变化时立即同步界面状态，并通过 `es-toolkit` 在停止变更 1.5 秒后防抖写入 localStorage。关闭面板或页面退出时立即提交尚未写入的设置，不使用失焦保存。点击面板左右的遮罩空白处可关闭，点击面板内部不得误关闭
   - AI相关配置，就是标准openai的请求地址及key的输入框，界面上提供范例，这个不设置不支持释义功能
-  - 语音音色下拉右侧有`试听`按钮：用**当前选中的音色**随机念一句预设台词（`src/lib/voice-preview.ts` 固定 5 句，不与上一句重复），再决定选哪个音色。合成复用 `/api/tts`、播放复用 `playWithIntervals`，试听音与单词音同住 `word-cache/`（懒生成、不写负缓存）；播放中按钮变`停止`（点击即停），换音色/关面板立刻停播并放弃在途请求。提示行高度恒定（空闲是缓存说明、合成中「正在生成试听音频…」、播放中显示这句原文、失败转红），不顶动下拉；合成中用 `aria-disabled` 而不是 `disabled`，保证键盘焦点不丢、Enter 能接着停播
+  - 语音音色分**英文发音 / 中文发音**两行，各自一个下拉 + 右侧`试听`按钮：英文下拉 12 个 en-US/en-GB 音色（默认 Ava），中文下拉 3 个 zh-CN 音色（默认晓晓）；两项独立保存（`settings.voice` / `settings.chineseVoice`，旧版单选中的 zh-* 自动迁移为中文音色）。试听用**当前行选中的音色**随机念一句预设台词（`src/lib/voice-preview.ts`，英文 5 句 / 中文 6 句，不与上一句重复），再决定选哪个音色；点另一边会先停掉当前在播的，保证同一时间只播一个。合成复用 `/api/tts`、播放复用 `playWithIntervals`，试听音与单词音同住 `word-cache/`（懒生成、不写负缓存）；播放中按钮变`停止`（点击即停），换音色/关面板立刻停播并放弃在途请求。共享一条恒定高度提示行（空闲是缓存说明、合成中「正在生成试听音频…」、播放中显示这句原文、失败转红），不顶动下拉；合成中用 `aria-disabled` 而不是 `disabled`，保证键盘焦点不丢、Enter 能接着停播
   - 默写速度`倍率调整`
   - 每轮默写倒计时是否显示数字（精确到0.1秒），关掉的话只有倒计时条
 - 根据上面提供的要求和各个元素，设计界面排版，界面风格以浅色为主，高雅精致，设计一个好看的primary和辅色搭配整个界面
@@ -350,7 +350,7 @@ This project uses the `@andares/pi-toolkits` ask workflow. The steps run in this
 | step | entry | what it does |
 | --- | --- | --- |
 | discuss | `/ask` | read-only consult; `scratchpad` is the only write channel |
-| plan | `/ask-plan <topic>` | research, ask questions, write `specs/<slug>.md`, review it block by block in the browser, implement only after approval |
+| spec | `/ask-spec <topic>` | research, ask questions, write `specs/<slug>.md`, review it block by block in the browser, implement only after approval |
 | record | `record_change` | after the work: write the change record and one user-visible behaviour sentence |
 | review | `/ask-review` | optional third-party model cross-check (check + fix); it leaves no state behind |
 | accept | `/ask-uat` | cluster pending change records into acceptance items, verify them on the page, tick them off |
@@ -360,6 +360,6 @@ Rules that are easy to break:
 - Change records live in `.agents/implementations/`; new ones carry the minute in the name (`YYYY-MM-DD_HHMM_slug.md`) and repeat it in the first line (`# YYYY-MM-DDTHH:MM±HH:MM — title`).
 - The acceptance ledger is `.agents/uat/ledger.jsonl`, append-only, committed to git, and belongs to the main checkout. Never edit it by hand: the tools and the page write it.
 - Acceptance items are created by clustering on the UAT side, never by an implementation session.
-- Plans go in `specs/`, memory in `.agents/memory/`, evidence in `.agents/implementations/`.
+- Specs go in `specs`, memory in `.agents/memory/`, evidence in `.agents/implementations/`.
 
 <!-- ask-init:end workflow -->

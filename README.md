@@ -158,7 +158,7 @@
 | --- | --- |
 | AI 释义服务 | OpenAI 兼容的服务地址、API Key 和模型名 |
 | 生成级别 | 小学 / 初中 / 高中 / 大学，默认初中 |
-| 语音音色 | 12 种音色（9 种美式、3 种英式）；音标模式默认改用英式音色 |
+| 语音音色 | 英文与中文音色独立选择：12 种英文音色（9 种美式、3 种英式）+ 3 种中文音色；音标模式默认改用英式音色 |
 | 默写速度倍率调整 | 0.3–3.0，默认 1.0；在算出的每轮时长上再乘这个系数 |
 | 每轮倒计时显示数字 | 精确到 0.1 秒；关掉后只显示进度条 |
 | 复习期望保持率 | 0.70–0.97，默认 0.90；越高复习越频繁 |
@@ -168,7 +168,7 @@
 - API Key 只保存在本机，诊断日志也不会记录它；不要把它提交到仓库或发给他人。
 - 使用 AI 功能时，相关单词、题目或作答会发送给你配置的服务商，费用和可用额度由该服务商决定。
 - **发音不需要 AI Key**。首次生成语音需要联网，音频会缓存在本机，之后重复使用。
-- 「语音音色」下拉右边有 **试听**：会用当前选中的声音随机念一句英文台词（不会连着重复同一句），确认喜欢再选；播放中按钮变成 **停止**，换音色或关掉设置就立即停。每句台词首次合成需要联网，已缓存的之后直接本机播放。
+- 「英文发音 / 中文发音」两行各有 **试听**：分别用该行选中的声音随机念一句台词（英文 5 句、中文 6 句，不会连着重复同一句），确认喜欢再选；播放中按钮变成 **停止**，换音色、点另一行试听或关掉设置就立即停，同一时间只播一个。每句台词首次合成需要联网，已缓存的之后直接本机播放。旧版本里选中的中文音色会自动迁移为中文发音设置。
 
 ### 常见问题
 
@@ -374,7 +374,7 @@ Open **Settings** and enter the provider's Base URL (for example `https://api.ex
 | --- | --- |
 | AI service | OpenAI-compatible Base URL, API key, and model name |
 | Generation level | Primary / junior high / senior high / college; junior high by default |
-| Voice | 12 Edge TTS voices (9 US, 3 UK) with a **试听 (preview)** button; phonetic mode uses a UK voice by default |
+| Voice | Separate English and Chinese voice selectors: 12 English Edge TTS voices (9 US, 3 UK) and 3 Chinese voices, each with a **试听 (preview)** button; phonetic mode uses a UK voice by default |
 | Speed multiplier | 0.3–3.0, 1.0 by default; scales the computed length of every round |
 | Countdown number | Shows the remaining time to 0.1 s; turn it off to keep only the bar |
 | Requested retention | 0.70–0.97, 0.90 by default; higher means more frequent reviews |

@@ -1340,12 +1340,12 @@ export function useDictation() {
 				return;
 			}
 			const shuffled = shuffle(ws);
-			// 单词模式按内容语言分派音色（spec D3）：含汉字的词用中文音色，
-			// 其余保持用户选择；分组合成后再把 nameMap 与进度合并。
+			// 单词模式按内容语言分派音色：含汉字的词用设置里的中文音色，
+			// 其余用英文音色；分组合成后再把 nameMap 与进度合并。
 			// 纯英文/纯中文都只有一组，请求数与以前完全一致。
 			const ttsGroups =
 				content === "word"
-					? groupWordsByVoice(shuffled, settings().voice)
+					? groupWordsByVoice(shuffled, settings())
 					: [{ voice, words: shuffled }];
 			const donePerGroup = ttsGroups.map(() => 0);
 			const reportTts = (index: number) => (done: number, total: number) => {

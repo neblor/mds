@@ -86,7 +86,7 @@ describe("试听按钮与提示行文案", () => {
 	});
 });
 
-describe("试听台词按音色语言取（spec chinese-dictation D10）", () => {
+describe("试听台词按音色语言取（中文 6 句 · 英文 5 句）", () => {
 	it("中文音色用中文台词组，英/美/英式音色仍用英文台词组", () => {
 		expect(previewSentencesFor("zh-CN-XiaoxiaoNeural")).toBe(
 			PREVIEW_SENTENCES_ZH,
@@ -98,28 +98,35 @@ describe("试听台词按音色语言取（spec chinese-dictation D10）", () =>
 		expect(previewSentencesFor("en-GB-SoniaNeural")).toBe(PREVIEW_SENTENCES);
 	});
 
-	it("两组台词都有 5 句且无一重复", () => {
-		expect(PREVIEW_SENTENCES_ZH).toHaveLength(5);
-		expect(new Set(PREVIEW_SENTENCES_ZH).size).toBe(5);
+	it("英文 5 句、中文 6 句，各自都不重复", () => {
+		expect(PREVIEW_SENTENCES_ZH).toHaveLength(6);
+		expect(new Set(PREVIEW_SENTENCES_ZH).size).toBe(6);
+		expect(PREVIEW_SENTENCES).toHaveLength(5);
 		expect(new Set(PREVIEW_SENTENCES).size).toBe(5);
 	});
 
-	it("中文诗句逐字正确（避免试听时把错字念成正常内容）", () => {
+	it("中文试听 6 句逐字正确（崔总提供，不改写标点）", () => {
 		expect([...PREVIEW_SENTENCES_ZH]).toEqual([
-			"床前明月光，疑是地上霜。",
-			"海上生明月，天涯共此时。",
-			"两个黄鹂鸣翠柳，一行白鹭上青天。",
-			"人生如逆旅，我亦是行人。",
-			"长风破浪会有时，直挂云帆济沧海。",
+			"问世间情为何物，直教人生死相许",
+			"我的头快要裂开了！",
+			"沉重的大门随着一声‘喀嗒’在他们背后紧紧关闭",
+			"承德其父多情志，来日登峰浴紫袍",
+			"我，即是虫群！",
+			"我家门前有两棵树，一棵是枣树，另一颗也是枣树",
 		]);
 	});
 
-	it("指定中文台词池时只在中文里选，且不与上一句重复", () => {
-		const previous = PREVIEW_SENTENCES_ZH[0];
-		for (const r of [0, 0.3, 0.99, 1, -2]) {
-			const picked = pickPreviewSentence(previous, () => r, PREVIEW_SENTENCES_ZH);
-			expect(PREVIEW_SENTENCES_ZH).toContain(picked);
-			expect(picked).not.toBe(previous);
+	it("指定中文台词池时只在中文 6 句里选，且不与上一句重复", () => {
+		for (const previous of PREVIEW_SENTENCES_ZH) {
+			for (const r of [0, 0.3, 0.99, 1, -2]) {
+				const picked = pickPreviewSentence(
+					previous,
+					() => r,
+					PREVIEW_SENTENCES_ZH,
+				);
+				expect(PREVIEW_SENTENCES_ZH).toContain(picked);
+				expect(picked).not.toBe(previous);
+			}
 		}
 	});
 

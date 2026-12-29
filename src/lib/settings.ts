@@ -16,8 +16,10 @@ export interface AppSettings {
 	aiModel: string;
 	multiplier: number;
 	showCountdownNumber: boolean;
-	/** 语音音色（edge-tts 角色） */
+	/** 英文发音音色（edge-tts 角色，en-US / en-GB） */
 	voice: string;
+	/** 中文发音音色（edge-tts 角色，zh-CN） */
+	chineseVoice: string;
 	/** 复习期望保持率（FSRS，0.7–0.97，默认 0.9；越高复习越频繁） */
 	requestRetention: number;
 	/** 自定义词库清单地址（留空只用随包内置清单）；在「选择词表 → 检查清单更新」里编辑 */
@@ -26,8 +28,8 @@ export interface AppSettings {
 	contentLevel: ContentLevel;
 }
 
-/** 可选音色（edge-tts 标准 voice 参数，如命令行 `--voice en-US-AvaNeural`） */
-export const VOICES: { id: string; label: string }[] = [
+/** 可选的英文音色（edge-tts 标准 voice 参数，如命令行 `--voice en-US-AvaNeural`） */
+export const ENGLISH_VOICES: { id: string; label: string }[] = [
 	{ id: "en-US-AvaNeural", label: "Ava（女声，清晰自然）" },
 	{ id: "en-US-JennyNeural", label: "Jenny（女声，温暖）" },
 	{ id: "en-US-EmmaNeural", label: "Emma（女声，柔和）" },
@@ -41,16 +43,28 @@ export const VOICES: { id: string; label: string }[] = [
 	{ id: "en-GB-SoniaNeural", label: "Sonia（女声，英式）" },
 	{ id: "en-GB-RyanNeural", label: "Ryan（男声，英式）" },
 	{ id: "en-GB-LibbyNeural", label: "Libby（女声，英式）" },
-	// 汉字听写：单词模式里含汉字的词自动用这些中文音色（见 chineseVoice）
+];
+
+/** 可选的中文音色（中文内容听写与中文音色试听使用） */
+export const CHINESE_VOICES: { id: string; label: string }[] = [
 	{ id: "zh-CN-XiaoxiaoNeural", label: "晓晓（女声，中文·清晰）" },
 	{ id: "zh-CN-YunxiNeural", label: "云希（男声，中文·年轻）" },
 	{ id: "zh-CN-YunjianNeural", label: "云健（男声，中文·浑厚）" },
 ];
 
+/** 全部可选音色（供旧调用/白名单校验；设置界面按语言分列） */
+export const VOICES: { id: string; label: string }[] = [
+	...ENGLISH_VOICES,
+	...CHINESE_VOICES,
+];
+
 /** 音标轮的默认英式音色；音标数据是 RP，用美式音色会与答案不一致 */
 export const PHONETIC_DEFAULT_VOICE = "en-GB-SoniaNeural";
 
-/** 汉字听写的默认中文音色（用户已选 zh-* 就不覆盖） */
+/** 英文发音的默认音色 */
+export const ENGLISH_DEFAULT_VOICE = "en-US-AvaNeural";
+
+/** 中文发音的默认音色 */
 export const CHINESE_DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural";
 
 /**
@@ -66,30 +80,24 @@ export function isChineseVoice(voice: string): boolean {
 	return voice.startsWith("zh-");
 }
 
-/**
- * 汉字听写选音色：用户当前本来就是中文音色就尊重；否则回落到中文默认。
- * 与 phoneticVoice 同一套写法，区别是它按**词**解析，不按场次。
- */
-export function chineseVoice(voice: string): string {
-	return isChineseVoice(voice) ? voice : CHINESE_DEFAULT_VOICE;
-}
+type DictationVoices = Pick<AppSettings, "voice" | "chineseVoice">;
 
-/** 单个听写内容的音色：含汉字用中文音色，其余保持用户选择（spec D3） */
-export function dictationVoice(voice: string, word: string): string {
-	return hasHan(word) ? chineseVoice(voice) : voice;
+/** 单个听写内容的音色：含汉字用中文音色设置，其余用英文音色设置（spec D3 之后的独立设置） */
+export function dictationVoice(word: string, voices: DictationVoices): string {
+	return hasHan(word) ? voices.chineseVoice : voices.voice;
 }
 
 /**
  * 按音色把词表分组（顺序稳定：先出现者先成组）。
- * 单词模式要分组合成：一批里混排中英文时，中文用中文音色、英文用用户音色。
+ * 单词模式要分组合成：一批里混排中英文时，中文用中文音色设置、英文用英文音色设置。
  */
 export function groupWordsByVoice(
 	words: string[],
-	voice: string,
+	voices: DictationVoices,
 ): { voice: string; words: string[] }[] {
 	const groups = new Map<string, string[]>();
 	for (const word of words) {
-		const resolved = dictationVoice(voice, word);
+		const resolved = dictationVoice(word, voices);
 		const bucket = groups.get(resolved);
 		if (bucket) bucket.push(word);
 		else groups.set(resolved, [word]);
@@ -106,7 +114,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
 	aiModel: "gpt-4o-mini",
 	multiplier: 1,
 	showCountdownNumber: true,
-	voice: "en-US-AvaNeural",
+	voice: ENGLISH_DEFAULT_VOICE,
+	chineseVoice: CHINESE_DEFAULT_VOICE,
 	requestRetention: 0.9,
 	bankManifestUrl: "",
 	contentLevel: DEFAULT_CONTENT_LEVEL,
@@ -120,6 +129,24 @@ export function loadSettings(): AppSettings {
 		const raw = localStorage.getItem(KEY);
 		if (!raw) return { ...DEFAULT_SETTINGS };
 		const parsed = JSON.parse(raw) as Partial<AppSettings>;
+		const storedVoice = parsed.voice;
+		const knownEnglishVoice =
+			typeof storedVoice === "string" &&
+			ENGLISH_VOICES.some((v) => v.id === storedVoice);
+		// 旧版本只有单一下拉：用户曾选中 zh-* 时，迁移成独立的中文音色设置，
+		// 英文音色回落默认（不把中文音色当英文用）。
+		const legacyChineseVoice =
+			typeof storedVoice === "string" &&
+			CHINESE_VOICES.some((v) => v.id === storedVoice)
+				? storedVoice
+				: undefined;
+		const storedChineseVoice = parsed.chineseVoice;
+		const chineseVoice =
+			typeof storedChineseVoice === "string"
+				? CHINESE_VOICES.some((v) => v.id === storedChineseVoice)
+					? storedChineseVoice
+					: DEFAULT_SETTINGS.chineseVoice
+				: legacyChineseVoice ?? DEFAULT_SETTINGS.chineseVoice;
 		return {
 			...DEFAULT_SETTINGS,
 			...parsed,
@@ -132,11 +159,10 @@ export function loadSettings(): AppSettings {
 				typeof parsed.bankManifestUrl === "string"
 					? parsed.bankManifestUrl.trim()
 					: "",
-			voice:
-				typeof parsed.voice === "string" &&
-				VOICES.some((v) => v.id === parsed.voice)
-					? parsed.voice
-					: DEFAULT_SETTINGS.voice,
+			voice: knownEnglishVoice
+				? (storedVoice as string)
+				: DEFAULT_SETTINGS.voice,
+			chineseVoice,
 			// 旧版本存下的设置没有 contentLevel；未知/非法值一律回落初中
 			contentLevel: parseContentLevel(parsed.contentLevel),
 		};

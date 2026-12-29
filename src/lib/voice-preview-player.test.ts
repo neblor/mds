@@ -2,10 +2,12 @@ import { createRoot, createSignal } from "solid-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { PlayOutcome } from "./api";
 import {
+	createVoicePreviewPair,
 	createVoicePreviewPlayer,
 	type VoicePreviewDriver,
 	type VoicePreviewPlayer,
 } from "./voice-preview-player";
+import { PREVIEW_SENTENCES_ZH } from "./voice-preview";
 
 const SENTENCE = "May the force be with you.";
 const VOICE = "en-US-AvaNeural";
@@ -226,7 +228,7 @@ describe("createVoicePreviewPlayer 生产编排", () => {
 	});
 
 	it("换到中文音色后，选取时带的是新音色（台词池随之切到中文）", async () => {
-		const pick = vi.fn(() => "床前明月光，疑是地上霜。");
+		const pick = vi.fn(() => "问世间情为何物，直教人生死相许");
 		const { player, setVoice, driver } = mount({}, pick);
 		setVoice("zh-CN-XiaoxiaoNeural");
 		player.voiceChanged("zh-CN-XiaoxiaoNeural");
@@ -234,9 +236,80 @@ describe("createVoicePreviewPlayer 生产编排", () => {
 		await flush();
 		expect(pick).toHaveBeenCalledWith(null, "zh-CN-XiaoxiaoNeural");
 		expect(driver.synthesize).toHaveBeenCalledWith(
-			"床前明月光，疑是地上霜。",
+			"问世间情为何物，直教人生死相许",
 			"zh-CN-XiaoxiaoNeural",
 			expect.any(AbortSignal),
 		);
+	});
+});
+
+describe("createVoicePreviewPair 中英文双语试听", () => {
+	it("点另一语言会先停当前；各自用各自音色与台词池，同时只有一个在播", async () => {
+		const random = vi.spyOn(Math, "random").mockReturnValue(0);
+		const deferreds: ReturnType<typeof deferred<string>>[] = [];
+		const synthCalls: { text: string; voice: string; signal: AbortSignal }[] = [];
+		const driver: VoicePreviewDriver = {
+			synthesize: vi.fn((text: string, voice: string, signal: AbortSignal) => {
+				const next = deferred<string>();
+				deferreds.push(next);
+				synthCalls.push({ text, voice, signal });
+				return next.promise;
+			}),
+			play: vi.fn(() => new Promise<PlayOutcome>(() => {})),
+			invalidate: vi.fn(),
+		};
+		let pair!: ReturnType<typeof createVoicePreviewPair>;
+		const dispose = createRoot((rootDispose) => {
+			pair = createVoicePreviewPair(
+				{
+					english: () => "en-US-AvaNeural",
+					chinese: () => "zh-CN-XiaoxiaoNeural",
+				},
+				driver,
+			);
+			return rootDispose;
+		});
+		disposers.push(dispose);
+
+		try {
+			pair.toggleEnglish();
+			expect(synthCalls[0]).toMatchObject({
+				text: "May the force be with you.",
+				voice: "en-US-AvaNeural",
+			});
+			expect(pair.active()).toBe(pair.english);
+
+			pair.toggleChinese();
+			expect(synthCalls[0]?.signal.aborted).toBe(true);
+			expect(pair.english.phase()).toBe("idle");
+			expect(pair.chinese.phase()).toBe("synthesizing");
+			expect(synthCalls[1]).toMatchObject({
+				text: PREVIEW_SENTENCES_ZH[0],
+				voice: "zh-CN-XiaoxiaoNeural",
+			});
+			expect(pair.active()).toBe(pair.chinese);
+
+			// 英文旧任务迟到完成不得污染状态
+			deferreds[0]?.resolve("en.mp3");
+			await flush();
+			expect(pair.english.phase()).toBe("idle");
+			expect(driver.play).not.toHaveBeenCalled();
+
+			deferreds[1]?.resolve("zh.mp3");
+			await flush();
+			expect(pair.chinese.phase()).toBe("playing");
+			expect(driver.play).toHaveBeenCalledWith(
+				"zh.mp3",
+				expect.any(AbortSignal),
+			);
+
+			// 中文播放中点英文：先停中文，再开始英文
+			pair.toggleEnglish();
+			expect(pair.chinese.phase()).toBe("idle");
+			expect(pair.english.phase()).toBe("synthesizing");
+			expect(pair.active()).toBe(pair.english);
+		} finally {
+			random.mockRestore();
+		}
 	});
 });

@@ -59,6 +59,15 @@ export interface VoicePreviewPlayer {
 	stop: () => void;
 }
 
+export interface VoicePreviewPair {
+	english: VoicePreviewPlayer;
+	chinese: VoicePreviewPlayer;
+	toggleEnglish: () => void;
+	toggleChinese: () => void;
+	/** 当前非空闲的播放器（合成/播放/失败），供共享提示行显示 */
+	active: () => VoicePreviewPlayer | null;
+}
+
 /**
  * 取下一句试听台词：带上当前音色，由实现按音色语言选台词池（spec D10）。
  * 只有两个参数，注入方仍可只手写 `(previous) => …`（忽略音色）。
@@ -159,4 +168,41 @@ export function createVoicePreviewPlayer(
 	onCleanup(stop);
 
 	return { phase, sentence, error, toggle, voiceChanged, stop };
+}
+
+/**
+ * 设置面板的英文/中文两套试听：各行有独立的音色与状态，
+ * 但同一时间只允许一个在播（点另一边先停掉当前，避免两条声音叠在一起）。
+ */
+export function createVoicePreviewPair(
+	voices: { english: () => string; chinese: () => string },
+	driver: VoicePreviewDriver = productionDriver,
+	pickSentence: PreviewSentencePicker = defaultPickSentence,
+): VoicePreviewPair {
+	const english = createVoicePreviewPlayer(
+		voices.english,
+		driver,
+		pickSentence,
+	);
+	const chinese = createVoicePreviewPlayer(
+		voices.chinese,
+		driver,
+		pickSentence,
+	);
+
+	const toggleEnglish = () => {
+		chinese.stop();
+		english.toggle();
+	};
+	const toggleChinese = () => {
+		english.stop();
+		chinese.toggle();
+	};
+	const active = () => {
+		if (english.phase() !== "idle") return english;
+		if (chinese.phase() !== "idle") return chinese;
+		return null;
+	};
+
+	return { english, chinese, toggleEnglish, toggleChinese, active };
 }

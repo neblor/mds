@@ -2,13 +2,14 @@ import { For, Show } from "solid-js";
 import { X, Minus, Plus, LoaderCircle, Square, Volume2 } from "~/lib/icons";
 import type { AppSettings } from "~/lib/settings";
 import {
+	CHINESE_VOICES,
 	clampMultiplier,
 	clampRequestRetentionSetting,
-	VOICES,
+	ENGLISH_VOICES,
 } from "~/lib/settings";
 import { CONTENT_LEVEL_OPTIONS, parseContentLevel } from "~/lib/content-level";
 import { isSettingsBackdropClick } from "~/lib/settings-panel";
-import { createVoicePreviewPlayer } from "~/lib/voice-preview-player";
+import { createVoicePreviewPair } from "~/lib/voice-preview-player";
 import { previewButtonLabel, previewHintText } from "~/lib/voice-preview";
 
 interface Props {
@@ -29,8 +30,42 @@ export default function SettingsPanel(props: Props) {
 	const set = (patch: Partial<AppSettings>) =>
 		props.onChange({ ...props.settings, ...patch });
 
-	/** 音色试听：状态编排在 voice-preview-player，驱动层默认接 /api/tts 与播放引擎 */
-	const preview = createVoicePreviewPlayer(() => props.settings.voice);
+	/** 音色试听：英文/中文两行各自独立，同一时间只允许一个在播（状态编排在 voice-preview-player） */
+	const preview = createVoicePreviewPair({
+		english: () => props.settings.voice,
+		chinese: () => props.settings.chineseVoice,
+	});
+	const activePreview = () => preview.active();
+	const previewPhase = () => activePreview()?.phase() ?? "idle";
+	const previewSentence = () => activePreview()?.sentence() ?? null;
+	const previewError = () => activePreview()?.error() ?? "";
+
+	const voiceRows = [
+		{
+			label: "英文发音",
+			selectName: "英文音色",
+			options: ENGLISH_VOICES,
+			value: () => props.settings.voice,
+			preview: () => preview.english,
+			toggle: preview.toggleEnglish,
+			change: (voice: string) => {
+				preview.english.voiceChanged(voice);
+				set({ voice });
+			},
+		},
+		{
+			label: "中文发音",
+			selectName: "中文音色",
+			options: CHINESE_VOICES,
+			value: () => props.settings.chineseVoice,
+			preview: () => preview.chinese,
+			toggle: preview.toggleChinese,
+			change: (voice: string) => {
+				preview.chinese.voiceChanged(voice);
+				set({ chineseVoice: voice });
+			},
+		},
+	];
 
 	return (
 		<div
@@ -110,78 +145,86 @@ export default function SettingsPanel(props: Props) {
 						</p>
 					</div>
 
-					{/* 音色选择 + 试听 */}
+					{/* 语音音色：英文与中文独立选择，各自试听 */}
 					<div class="flex flex-col gap-2.5 rounded-2xl bg-canvas p-[18px]">
 						<p class="text-[15px] font-semibold text-ink">
 							语音音色（发音角色）
 						</p>
-						<div class="flex items-stretch gap-2">
-							<select
-								class="min-w-0 flex-1 rounded-lg border border-soft bg-surface px-3.5 py-3 text-sm text-ink outline-none focus:border-brand"
-								value={props.settings.voice}
-								onChange={(e) => {
-									preview.voiceChanged(e.currentTarget.value);
-									set({ voice: e.currentTarget.value });
-								}}
-							>
-								<For each={VOICES}>
-									{(v) => <option value={v.id}>{v.label}</option>}
-								</For>
-							</select>
-							<button
-								type="button"
-								class="flex w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-lg border-[1.5px] text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-								classList={{
-									"border-brand bg-surface text-brand hover:bg-brand/10":
-										preview.phase() === "idle" || preview.phase() === "error",
-									"cursor-default border-soft bg-canvas text-ink-faint":
-										preview.phase() === "synthesizing",
-									"border-brand bg-brand/10 text-brand":
-										preview.phase() === "playing",
-								}}
-								// 合成中用 aria-disabled 而不是 disabled：原生 disabled 会让按钮失焦，
-								// 合成完焦点回不来，键盘用户就停不下播了（键盘铁律）
-								aria-disabled={preview.phase() === "synthesizing"}
-								onClick={() => preview.toggle()}
-								aria-label={previewButtonLabel(preview.phase())}
-								title={
-									preview.phase() === "synthesizing"
-										? "正在合成试听音频"
-										: preview.phase() === "playing"
-											? "停止试听"
-											: "用当前音色随机念一句台词"
-								}
-							>
-								<Show
-									when={preview.phase() === "playing"}
-									fallback={
-										<Show
-											when={preview.phase() === "synthesizing"}
-											fallback={<Volume2 class="h-4 w-4" />}
+						<For each={voiceRows}>
+							{(row) => {
+								const phase = () => row.preview().phase();
+								return (
+									<div class="flex items-stretch gap-2">
+										<span class="flex w-[56px] shrink-0 items-center text-[13px] text-ink-soft">
+											{row.label}
+										</span>
+										<select
+											class="min-w-0 flex-1 rounded-lg border border-soft bg-surface px-3.5 py-3 text-sm text-ink outline-none focus:border-brand"
+											value={row.value()}
+											onChange={(e) => row.change(e.currentTarget.value)}
+											aria-label={row.selectName}
 										>
-											<LoaderCircle class="h-4 w-4 animate-spin" />
-										</Show>
-									}
-								>
-									<Square class="h-4 w-4" />
-								</Show>
-								{previewButtonLabel(preview.phase())}
-							</button>
-						</div>
+											<For each={row.options}>
+												{(v) => <option value={v.id}>{v.label}</option>}
+											</For>
+										</select>
+										<button
+											type="button"
+											class="flex w-[92px] shrink-0 items-center justify-center gap-1.5 rounded-lg border-[1.5px] text-[13px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+											classList={{
+												"border-brand bg-surface text-brand hover:bg-brand/10":
+													phase() === "idle" || phase() === "error",
+												"cursor-default border-soft bg-canvas text-ink-faint":
+													phase() === "synthesizing",
+												"border-brand bg-brand/10 text-brand":
+													phase() === "playing",
+											}}
+											// 合成中用 aria-disabled 而不是 disabled：原生 disabled 会让按钮失焦，
+											// 合成完焦点回不来，键盘用户就停不下播了（键盘铁律）
+											aria-disabled={phase() === "synthesizing"}
+											onClick={() => row.toggle()}
+											aria-label={`${row.label}${previewButtonLabel(phase())}`}
+											title={
+												phase() === "synthesizing"
+													? "正在合成试听音频"
+													: phase() === "playing"
+														? "停止试听"
+														: "用当前音色随机念一句台词"
+											}
+										>
+											<Show
+												when={phase() === "playing"}
+												fallback={
+													<Show
+														when={phase() === "synthesizing"}
+														fallback={<Volume2 class="h-4 w-4" />}
+													>
+														<LoaderCircle class="h-4 w-4 animate-spin" />
+													</Show>
+												}
+											>
+												<Square class="h-4 w-4" />
+											</Show>
+											{previewButtonLabel(phase())}
+										</button>
+									</div>
+								);
+							}}
+						</For>
 						<p
 							class="truncate text-xs"
 							classList={{
-								"text-err": preview.phase() === "error",
-								"text-ink-soft": preview.phase() === "playing",
+								"text-err": previewPhase() === "error",
+								"text-ink-soft": previewPhase() === "playing",
 								"text-ink-faint":
-									preview.phase() === "idle" ||
-									preview.phase() === "synthesizing",
+									previewPhase() === "idle" ||
+									previewPhase() === "synthesizing",
 							}}
 						>
 							{previewHintText(
-								preview.phase(),
-								preview.sentence(),
-								preview.error(),
+								previewPhase(),
+								previewSentence(),
+								previewError(),
 							)}
 						</p>
 					</div>

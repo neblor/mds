@@ -41380,6 +41380,8 @@
       "type": "frame",
       "id": "q45e4",
       "name": "47 · 音色卡片布局方案（A/B/C）",
+      "x": 5927,
+      "y": 2900,
       "width": 1200,
       "height": 700,
       "layout": "vertical",
@@ -41913,15 +41915,1611 @@
           "textGrowth": "fixed-width",
           "width": "fill_container"
         }
-      ],
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "v48_q45aa",
+      "name": "48 · 设置（中英文音色 · 空闲）",
       "x": 5927,
-      "y": 2900
+      "y": 3820,
+      "width": 1120,
+      "height": 820,
+      "layout": "none",
+      "clip": true,
+      "children": [
+        {
+          "id": "v48_q45ab",
+          "type": "ref",
+          "ref": "zae8o",
+          "name": "Word Bank",
+          "x": 0,
+          "y": 0,
+          "descendants": {
+            "h5k1OP": {
+              "enabled": false
+            },
+            "sO7mD": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "v48_q45ac",
+          "x": 0,
+          "y": 0,
+          "name": "Backdrop",
+          "width": 1120,
+          "height": 820,
+          "fill": "$overlay",
+          "effect": {
+            "type": "background_blur",
+            "radius": 8
+          },
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "v48_q45ad",
+              "name": "Settings Panel",
+              "width": 540,
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#2E353B33",
+                "offset": {
+                  "x": 0,
+                  "y": 10
+                },
+                "blur": 30
+              },
+              "layout": "vertical",
+              "gap": 10,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "v48_q45ae",
+                  "name": "Settings Head",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v48_q45af",
+                      "name": "Settings Title",
+                      "fill": "$text-primary",
+                      "content": "设置",
+                      "fontFamily": "$font-heading",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "v48_q45ag",
+                      "name": "Close Settings",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v48_q45ah",
+                  "name": "AI Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v48_q45ai",
+                      "name": "AI Title",
+                      "fill": "$text-primary",
+                      "content": "AI 释义服务（OpenAI 兼容）",
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45aj",
+                      "name": "服务地址 Label",
+                      "fill": "$text-secondary",
+                      "content": "服务地址",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45ak",
+                      "name": "服务地址 Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_q45al",
+                          "name": "服务地址 Value",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "https://api.example.com/v1",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45am",
+                      "name": "API Key Label",
+                      "fill": "$text-secondary",
+                      "content": "API Key",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45an",
+                      "name": "API Key Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_q45ao",
+                          "name": "API Key Value",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "sk-…",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45ap",
+                      "name": "模型名 Label",
+                      "fill": "$text-secondary",
+                      "content": "模型名",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45aq",
+                      "name": "模型名 Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_q45ar",
+                          "name": "模型名 Value",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "gpt-4o-mini",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45as",
+                      "name": "AI Hint",
+                      "fill": "$text-muted",
+                      "content": "不配置则无法使用「默写释义」和「中文词」功能",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45at",
+                      "name": "生成级别 Label",
+                      "fill": "$text-secondary",
+                      "content": "生成级别",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45au",
+                      "name": "生成级别 Select",
+                      "width": "fill_container",
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_q45av",
+                          "name": "Level Value",
+                          "content": "初中（默认）",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "fill": "$text-primary"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "v48_q45aw",
+                          "name": "Select Chevron",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45ax",
+                      "name": "生成级别 Hint",
+                      "fill": "$text-muted",
+                      "content": "约束 AI 出题与释义的词汇、句法难度；默认初中",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v48_q45ay",
+                  "name": "Voice Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v48_q45az",
+                      "name": "Voice Title",
+                      "fill": "$text-primary",
+                      "content": "语音音色（发音角色）",
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45bx",
+                      "name": "Voice Row · 英文",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_label_en",
+                          "name": "Voice Label · 英文发音",
+                          "fill": "$text-secondary",
+                          "content": "英文发音",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "textGrowth": "fixed-width",
+                          "width": 56
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48_q45bt",
+                          "name": "英文 Voice Select",
+                          "width": "fill_container",
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$surface-inverse",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v48_q45br",
+                              "name": "Voice Value",
+                              "fill": "$text-primary",
+                              "content": "Ava（女声，清晰自然）",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v48_q45bs",
+                              "name": "Select Chevron",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48_q45bw",
+                          "name": "Preview Button · 试听",
+                          "width": 92,
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v48_q45bu",
+                              "name": "Preview Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "volume-2",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45bv",
+                              "name": "Preview Label",
+                              "fill": "$primary",
+                              "content": "试听",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48zh_v48_q45bx",
+                      "name": "Voice Row · 中文",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v48_label_zh",
+                          "name": "Voice Label · 中文发音",
+                          "fill": "$text-secondary",
+                          "content": "中文发音",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "textGrowth": "fixed-width",
+                          "width": 56
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48zh_v48_q45bt",
+                          "name": "中文 Voice Select",
+                          "width": "fill_container",
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$surface-inverse",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v48zh_v48_q45br",
+                              "name": "Voice Value",
+                              "fill": "$text-primary",
+                              "content": "晓晓（女声，中文·清晰）",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v48zh_v48_q45bs",
+                              "name": "Select Chevron",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48zh_v48_q45bw",
+                          "name": "Preview Button · 试听",
+                          "width": 92,
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v48zh_v48_q45bu",
+                              "name": "Preview Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "volume-2",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48zh_v48_q45bv",
+                              "name": "Preview Label",
+                              "fill": "$primary",
+                              "content": "试听",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v48_q45by",
+                      "name": "Voice Hint",
+                      "fill": "$text-muted",
+                      "content": "不同音色缓存互不冲突",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v48_q45a4",
+                  "name": "Params Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v48_q45a5",
+                      "name": "Row Rate",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v48_q45a6",
+                          "name": "Rate Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v48_q45a7",
+                              "name": "Rate Label",
+                              "fill": "$text-primary",
+                              "content": "默写速度倍率调整",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45a8",
+                              "name": "Rate Hint",
+                              "fill": "$text-muted",
+                              "content": "在计算出的每轮时长上再乘以此系数",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48_q45a9",
+                          "name": "Multiplier Stepper",
+                          "fill": "$surface",
+                          "cornerRadius": 999,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#2E353B1F",
+                            "offset": {
+                              "x": 0,
+                              "y": 1
+                            },
+                            "blur": 3
+                          },
+                          "gap": 12,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v48_q45ba",
+                              "name": "Minus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "minus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45bb",
+                              "name": "Multiplier Value",
+                              "fill": "$text-primary",
+                              "content": "1.0",
+                              "fontFamily": "$font-data",
+                              "fontSize": 18,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v48_q45bc",
+                              "name": "Plus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45bd",
+                      "name": "Row Countdown",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v48_q45be",
+                          "name": "Countdown Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v48_q45bf",
+                              "name": "Countdown Label",
+                              "fill": "$text-primary",
+                              "content": "每轮倒计时显示数字",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45bg",
+                              "name": "Countdown Hint",
+                              "fill": "$text-muted",
+                              "content": "精确到 0.1 秒，关闭后只显示进度条",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48_q45bh",
+                          "name": "Toggle On",
+                          "width": 44,
+                          "height": 24,
+                          "fill": "$primary",
+                          "cornerRadius": 999,
+                          "padding": 2,
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "v48_q45bi",
+                              "name": "Knob",
+                              "width": 20,
+                              "height": 20,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 999
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v48_q45bj",
+                      "name": "Row Retention",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v48_q45bk",
+                          "name": "Review Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v48_q45bl",
+                              "name": "Review Label",
+                              "fill": "$text-primary",
+                              "content": "复习期望保持率",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45bm",
+                              "name": "Review Hint",
+                              "fill": "$text-muted",
+                              "content": "越高复习越频繁；默认 0.9",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v48_q45bn",
+                          "name": "Retention Stepper",
+                          "fill": "$surface",
+                          "cornerRadius": 999,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#2E353B1F",
+                            "offset": {
+                              "x": 0,
+                              "y": 1
+                            },
+                            "blur": 3
+                          },
+                          "gap": 12,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v48_q45bo",
+                              "name": "Minus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "minus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v48_q45bp",
+                              "name": "Retention Value",
+                              "fill": "$text-primary",
+                              "content": "0.9",
+                              "fontFamily": "$font-data",
+                              "fontSize": 18,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v48_q45bq",
+                              "name": "Plus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "v49_q45aa",
+      "name": "49 · 设置（中文音色试听 · 播放中）",
+      "x": 7147,
+      "y": 3820,
+      "width": 1120,
+      "height": 820,
+      "layout": "none",
+      "clip": true,
+      "children": [
+        {
+          "id": "v49_q45ab",
+          "type": "ref",
+          "ref": "zae8o",
+          "name": "Word Bank",
+          "x": 0,
+          "y": 0,
+          "descendants": {
+            "h5k1OP": {
+              "enabled": false
+            },
+            "sO7mD": {
+              "enabled": false
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "v49_q45ac",
+          "x": 0,
+          "y": 0,
+          "name": "Backdrop",
+          "width": 1120,
+          "height": 820,
+          "fill": "$overlay",
+          "effect": {
+            "type": "background_blur",
+            "radius": 8
+          },
+          "layout": "vertical",
+          "justifyContent": "center",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "frame",
+              "id": "v49_q45ad",
+              "name": "Settings Panel",
+              "width": 540,
+              "fill": "$surface",
+              "cornerRadius": 16,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#2E353B33",
+                "offset": {
+                  "x": 0,
+                  "y": 10
+                },
+                "blur": 30
+              },
+              "layout": "vertical",
+              "gap": 10,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "v49_q45ae",
+                  "name": "Settings Head",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v49_q45af",
+                      "name": "Settings Title",
+                      "fill": "$text-primary",
+                      "content": "设置",
+                      "fontFamily": "$font-heading",
+                      "fontSize": 24,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "v49_q45ag",
+                      "name": "Close Settings",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$text-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v49_q45ah",
+                  "name": "AI Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v49_q45ai",
+                      "name": "AI Title",
+                      "fill": "$text-primary",
+                      "content": "AI 释义服务（OpenAI 兼容）",
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45aj",
+                      "name": "服务地址 Label",
+                      "fill": "$text-secondary",
+                      "content": "服务地址",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45ak",
+                      "name": "服务地址 Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_q45al",
+                          "name": "服务地址 Value",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "https://api.example.com/v1",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45am",
+                      "name": "API Key Label",
+                      "fill": "$text-secondary",
+                      "content": "API Key",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45an",
+                      "name": "API Key Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_q45ao",
+                          "name": "API Key Value",
+                          "fill": "$text-muted",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "sk-…",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45ap",
+                      "name": "模型名 Label",
+                      "fill": "$text-secondary",
+                      "content": "模型名",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45aq",
+                      "name": "模型名 Input",
+                      "width": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "stroke": "$surface-inverse",
+                      "strokeWidth": 1,
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_q45ar",
+                          "name": "模型名 Value",
+                          "fill": "$text-primary",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "gpt-4o-mini",
+                          "fontFamily": "$font-body",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45as",
+                      "name": "AI Hint",
+                      "fill": "$text-muted",
+                      "content": "不配置则无法使用「默写释义」和「中文词」功能",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45at",
+                      "name": "生成级别 Label",
+                      "fill": "$text-secondary",
+                      "content": "生成级别",
+                      "fontFamily": "$font-body",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45au",
+                      "name": "生成级别 Select",
+                      "width": "fill_container",
+                      "padding": [
+                        8,
+                        14
+                      ],
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "fill": "$surface",
+                      "cornerRadius": 8,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_q45av",
+                          "name": "Level Value",
+                          "content": "初中（默认）",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "fill": "$text-primary"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "v49_q45aw",
+                          "name": "Select Chevron",
+                          "width": 16,
+                          "height": 16,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$text-secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45ax",
+                      "name": "生成级别 Hint",
+                      "fill": "$text-muted",
+                      "content": "约束 AI 出题与释义的词汇、句法难度；默认初中",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v49_q45ay",
+                  "name": "Voice Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "v49_q45az",
+                      "name": "Voice Title",
+                      "fill": "$text-primary",
+                      "content": "语音音色（发音角色）",
+                      "fontFamily": "$font-body",
+                      "fontSize": 15,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45bx",
+                      "name": "Voice Row · 英文",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_label_en",
+                          "name": "Voice Label · 英文发音",
+                          "fill": "$text-secondary",
+                          "content": "英文发音",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "textGrowth": "fixed-width",
+                          "width": 56
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49_q45bt",
+                          "name": "英文 Voice Select",
+                          "width": "fill_container",
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$surface-inverse",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v49_q45br",
+                              "name": "Voice Value",
+                              "fill": "$text-primary",
+                              "content": "Ava（女声，清晰自然）",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v49_q45bs",
+                              "name": "Select Chevron",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49_q45bw",
+                          "name": "Preview Button · 试听",
+                          "width": 92,
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v49_q45bu",
+                              "name": "Preview Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "volume-2",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45bv",
+                              "name": "Preview Label",
+                              "fill": "$primary",
+                              "content": "试听",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49zh_v49_q45bx",
+                      "name": "Voice Row · 中文",
+                      "width": "fill_container",
+                      "gap": 8,
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "v49_label_zh",
+                          "name": "Voice Label · 中文发音",
+                          "fill": "$text-secondary",
+                          "content": "中文发音",
+                          "fontFamily": "$font-body",
+                          "fontSize": 13,
+                          "fontWeight": "normal",
+                          "textGrowth": "fixed-width",
+                          "width": 56
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49zh_v49_q45bt",
+                          "name": "中文 Voice Select",
+                          "width": "fill_container",
+                          "height": 36,
+                          "fill": "$surface",
+                          "cornerRadius": 8,
+                          "stroke": "$surface-inverse",
+                          "strokeWidth": 1,
+                          "padding": [
+                            0,
+                            14
+                          ],
+                          "justifyContent": "space_between",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v49zh_v49_q45br",
+                              "name": "Voice Value",
+                              "fill": "$text-primary",
+                              "content": "晓晓（女声，中文·清晰）",
+                              "fontFamily": "$font-body",
+                              "fontSize": 14,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v49zh_v49_q45bs",
+                              "name": "Select Chevron",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "chevron-down",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49zh_v49_q45bw",
+                          "name": "Preview Button · 试听",
+                          "width": 92,
+                          "height": 36,
+                          "fill": "$brand-tint",
+                          "cornerRadius": 8,
+                          "stroke": "$primary",
+                          "strokeWidth": 1.5,
+                          "gap": 6,
+                          "alignItems": "center",
+                          "justifyContent": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v49zh_v49_q45bu",
+                              "name": "Preview Icon",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "square",
+                              "library": "lucide",
+                              "fill": "$primary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49zh_v49_q45bv",
+                              "name": "Preview Label",
+                              "fill": "$primary",
+                              "content": "停止",
+                              "fontFamily": "$font-body",
+                              "fontSize": 13,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "v49_q45by",
+                      "name": "Voice Hint",
+                      "fill": "$text-secondary",
+                      "content": "问世间情为何物，直教人生死相许",
+                      "fontFamily": "$font-body",
+                      "fontSize": 12,
+                      "fontWeight": "normal",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "v49_q45a4",
+                  "name": "Params Card",
+                  "width": "fill_container",
+                  "fill": "$bg",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 12,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v49_q45a5",
+                      "name": "Row Rate",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v49_q45a6",
+                          "name": "Rate Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v49_q45a7",
+                              "name": "Rate Label",
+                              "fill": "$text-primary",
+                              "content": "默写速度倍率调整",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45a8",
+                              "name": "Rate Hint",
+                              "fill": "$text-muted",
+                              "content": "在计算出的每轮时长上再乘以此系数",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49_q45a9",
+                          "name": "Multiplier Stepper",
+                          "fill": "$surface",
+                          "cornerRadius": 999,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#2E353B1F",
+                            "offset": {
+                              "x": 0,
+                              "y": 1
+                            },
+                            "blur": 3
+                          },
+                          "gap": 12,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v49_q45ba",
+                              "name": "Minus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "minus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45bb",
+                              "name": "Multiplier Value",
+                              "fill": "$text-primary",
+                              "content": "1.0",
+                              "fontFamily": "$font-data",
+                              "fontSize": 18,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v49_q45bc",
+                              "name": "Plus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45bd",
+                      "name": "Row Countdown",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v49_q45be",
+                          "name": "Countdown Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v49_q45bf",
+                              "name": "Countdown Label",
+                              "fill": "$text-primary",
+                              "content": "每轮倒计时显示数字",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45bg",
+                              "name": "Countdown Hint",
+                              "fill": "$text-muted",
+                              "content": "精确到 0.1 秒，关闭后只显示进度条",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49_q45bh",
+                          "name": "Toggle On",
+                          "width": 44,
+                          "height": 24,
+                          "fill": "$primary",
+                          "cornerRadius": 999,
+                          "padding": 2,
+                          "justifyContent": "end",
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "frame",
+                              "id": "v49_q45bi",
+                              "name": "Knob",
+                              "width": 20,
+                              "height": 20,
+                              "fill": "#FFFFFF",
+                              "cornerRadius": 999
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "v49_q45bj",
+                      "name": "Row Retention",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "v49_q45bk",
+                          "name": "Review Left",
+                          "layout": "vertical",
+                          "gap": 4,
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "v49_q45bl",
+                              "name": "Review Label",
+                              "fill": "$text-primary",
+                              "content": "复习期望保持率",
+                              "fontFamily": "$font-body",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45bm",
+                              "name": "Review Hint",
+                              "fill": "$text-muted",
+                              "content": "越高复习越频繁；默认 0.9",
+                              "fontFamily": "$font-body",
+                              "fontSize": 12,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "v49_q45bn",
+                          "name": "Retention Stepper",
+                          "fill": "$surface",
+                          "cornerRadius": 999,
+                          "effect": {
+                            "type": "shadow",
+                            "shadowType": "outer",
+                            "color": "#2E353B1F",
+                            "offset": {
+                              "x": 0,
+                              "y": 1
+                            },
+                            "blur": 3
+                          },
+                          "gap": 12,
+                          "padding": [
+                            6,
+                            12
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "icon",
+                              "id": "v49_q45bo",
+                              "name": "Minus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "minus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            },
+                            {
+                              "type": "text",
+                              "id": "v49_q45bp",
+                              "name": "Retention Value",
+                              "fill": "$text-primary",
+                              "content": "0.9",
+                              "fontFamily": "$font-data",
+                              "fontSize": 18,
+                              "fontWeight": "normal"
+                            },
+                            {
+                              "type": "icon",
+                              "id": "v49_q45bq",
+                              "name": "Plus",
+                              "width": 16,
+                              "height": 16,
+                              "icon": "plus",
+                              "library": "lucide",
+                              "fill": "$text-secondary"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "x-paintress": {
     "spec": "1",
-    "generator": "paintress/0.8.1",
-    "updated_at": "2026-11-23T16:38:46.648Z",
+    "generator": "paintress/0.11.0",
+    "updated_at": "2026-12-29T10:01:56.523Z",
     "created_at": "2026-11-15T10:00:23.298Z"
   }
 }

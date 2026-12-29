@@ -805,6 +805,34 @@ describe("useDictation 生产流程编排", () => {
 		expect(d.phase()).toBe("dictating");
 	});
 
+	it("英文音色与中文音色可分别设置，各自用于对应语言的词", async () => {
+		mounted = mountDictation();
+		const d = mounted.dictation;
+		d.changeSettings({
+			...d.settings(),
+			voice: "en-US-JennyNeural",
+			chineseVoice: "zh-CN-YunjianNeural",
+		});
+		d.addWord("apple");
+		d.addWord("图书馆");
+		d.startDictation("cyber");
+		await flushAsyncWork();
+		expect(d.phase()).toBe("ready");
+		expect(mocks.requestTtsAll).toHaveBeenCalledTimes(2);
+		const calls = mocks.requestTtsAll.mock.calls.map((call) => ({
+			words: call[0] as string[],
+			voice: call[1] as string,
+		}));
+		expect(calls).toContainEqual({
+			words: ["apple"],
+			voice: "en-US-JennyNeural",
+		});
+		expect(calls).toContainEqual({
+			words: ["图书馆"],
+			voice: "zh-CN-YunjianNeural",
+		});
+	});
+
 	it("输入法合成中的空格不触发全局键流（中文选词不跳轮）", async () => {
 		const d = await prepare(["apple", "banana"], "writing");
 		const composingPrevent = vi.fn();
